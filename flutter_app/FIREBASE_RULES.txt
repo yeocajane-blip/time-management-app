@@ -1,0 +1,80 @@
+// ==================== FIREBASE FIRESTORE SECURITY RULES ====================
+// Copy this to Firebase Console -> Firestore Database -> Rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Custom claims check
+    function isOwner(uid) {
+      return request.auth.uid == uid;
+    }
+
+    // User Profile Document
+    match /users/{userId} {
+      allow read, write: if request.auth.uid == userId;
+      
+      // Timer Operations
+      match /timer/{document=**} {
+        allow read, write: if request.auth.uid == userId;
+      }
+      
+      // Tasks Operations
+      match /tasks/{taskId} {
+        allow create: if request.auth.uid == userId && 
+                         request.resource.data.keys().hasAll(['title']) &&
+                         request.resource.data.title is string &&
+                         request.resource.data.title.size() > 0;
+        
+        allow read, write: if request.auth.uid == userId;
+        
+        allow delete: if request.auth.uid == userId;
+      }
+      
+      // Schedule Operations
+      match /schedule/{scheduleId} {
+        allow read, write: if request.auth.uid == userId;
+      }
+      
+      // Settings
+      match /settings/{settingId} 
+        allow read, write: if request.auth.uid == userId;
+      }
+      
+      // Notifications Preference
+      match /notifications/{notificationId} {
+        allow read, write: if request.auth.uid == userId;
+      }
+    }
+
+    // Root level collections (if needed)
+    match /notifications/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
+
+// ALTERNATIVE STRICT RULES (Recommended for Production)
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      // Only allow users to read/write their own data
+      allow read, write: if request.auth.uid == userId;
+      
+      // Subcollections
+      match /{subcollection}/{document=**} {
+        allow read, write: if request.auth.uid == userId;
+      }
+    }
+    
+    // Deny all access for undefined documents
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

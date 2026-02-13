@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Time Manager</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --dark: #2c3e50;
+            --darker: #1a252f;
+            --light-gray: #f8f9fa;
+            --border: #e0e6ed;
+            --text-muted: #7f8c8d;
+            --error: #e74c3c;
+            --error-bg: #fadbd8;
+            --success: #27ae60;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated background particles */
+        body::before,
+        body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        body::before {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            top: -250px;
+            left: -250px;
+        }
+
+        body::after {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+            bottom: -200px;
+            right: -200px;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 50px) scale(1.1); }
+        }
+
+        .container {
+            display: flex;
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Left side - Decorative */
+        .left-side {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-side::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 20px,
+                rgba(255,255,255,0.03) 20px,
+                rgba(255,255,255,0.03) 40px
+            );
+            animation: slide 30s linear infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .clock-illustration {
+            width: 240px;
+            height: 240px;
+            position: relative;
+            margin-bottom: 40px;
+            z-index: 1;
+        }
+
+        .clock-circle {
+            width: 100%;
+            height: 100%;
+            border: 10px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            position: relative;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 0 40px rgba(0,0,0,0.2),
+                inset 0 0 40px rgba(255,255,255,0.1);
+        }
+
+        .clock-center {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px rgba(255,255,255,0.6);
+            z-index: 3;
+        }
+
+        .clock-hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .hour-hand {
+            width: 8px;
+            height: 70px;
+            margin-left: -4px;
+            animation: rotate-hour 43200s linear infinite;
+            z-index: 2;
+        }
+
+        .minute-hand {
+            width: 6px;
+            height: 95px;
+            margin-left: -3px;
+            animation: rotate-minute 3600s linear infinite;
+            opacity: 0.9;
+            z-index: 1;
+        }
+
+        @keyframes rotate-hour {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes rotate-minute {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .clock-marks {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .clock-mark {
+            position: absolute;
+            width: 3px;
+            height: 15px;
+            background: rgba(255,255,255,0.4);
+            left: 50%;
+            top: 8%;
+            margin-left: -1.5px;
+            transform-origin: center 112px;
+        }
+
+        .clock-mark:nth-child(1) { transform: rotate(0deg); height: 20px; width: 4px; background: rgba(255,255,255,0.6); }
+        .clock-mark:nth-child(2) { transform: rotate(30deg); }
+        .clock-mark:nth-child(3) { transform: rotate(60deg); }
+        .clock-mark:nth-child(4) { transform: rotate(90deg); height: 20px; width: 4px; background: rgba(255,255,255,0.6); }
+        .clock-mark:nth-child(5) { transform: rotate(120deg); }
+        .clock-mark:nth-child(6) { transform: rotate(150deg); }
+        .clock-mark:nth-child(7) { transform: rotate(180deg); height: 20px; width: 4px; background: rgba(255,255,255,0.6); }
+        .clock-mark:nth-child(8) { transform: rotate(210deg); }
+        .clock-mark:nth-child(9) { transform: rotate(240deg); }
+        .clock-mark:nth-child(10) { transform: rotate(270deg); height: 20px; width: 4px; background: rgba(255,255,255,0.6); }
+        .clock-mark:nth-child(11) { transform: rotate(300deg); }
+        .clock-mark:nth-child(12) { transform: rotate(330deg); }
+
+        .welcome-text {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-text h2 {
+            font-size: 36px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .welcome-text p {
+            font-size: 18px;
+            opacity: 0.95;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        /* Right side - Form */
+        .right-side {
+            flex: 1;
+            padding: 60px 55px;
+            background: white;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--light-gray);
+            border: 2px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .theme-toggle:hover {
+            background: white;
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .theme-toggle:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .brand h1 {
+            font-size: 32px;
+            color: var(--dark);
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: var(--light-gray);
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+
+        input::placeholder {
+            color: #a0aec0;
+        }
+
+        /* Password toggle */
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            font-size: 20px;
+            color: var(--text-muted);
+            transition: color 0.2s;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .password-toggle:hover {
+            color: var(--dark);
+        }
+
+        .password-toggle:focus {
+            outline: none;
+            color: var(--primary);
+        }
+
+        html[data-theme='dark'] .password-toggle {
+            color: #718096;
+        }
+
+        html[data-theme='dark'] .password-toggle:hover {
+            color: #e2e8f0;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: 8px;
+        }
+
+        .forgot-password a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .forgot-password a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #errorMessage,
+        #successMessage {
+            display: none;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #errorMessage {
+            background: var(--error-bg);
+            color: var(--error);
+            border-left: 4px solid var(--error);
+        }
+
+        #successMessage {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid var(--success);
+        }
+
+        .text-center {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .text-center a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .text-center a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        /* Dark theme */
+        html[data-theme='dark'] {
+            --light-gray: #1a1f2e;
+            --border: #2d3748;
+            --text-muted: #a0aec0;
+        }
+
+        html[data-theme='dark'] .right-side {
+            background: #0f1419;
+            color: #f7fafc;
+        }
+
+        html[data-theme='dark'] .brand h1 {
+            color: #f7fafc;
+        }
+
+        html[data-theme='dark'] label {
+            color: #e2e8f0;
+        }
+
+        html[data-theme='dark'] input {
+            background: #1a1f2e;
+            color: #f7fafc;
+            border-color: #2d3748;
+        }
+
+        html[data-theme='dark'] input:focus {
+            background: #242b3d;
+            border-color: var(--primary);
+        }
+
+        html[data-theme='dark'] input::placeholder {
+            color: #718096;
+        }
+
+        html[data-theme='dark'] .theme-toggle {
+            background: #1a1f2e;
+            border-color: #2d3748;
+        }
+
+        html[data-theme='dark'] .theme-toggle:hover {
+            background: #242b3d;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                max-width: 480px;
+            }
+
+            .left-side {
+                padding: 50px 30px;
+            }
+
+            .clock-illustration {
+                width: 180px;
+                height: 180px;
+            }
+
+            .clock-mark {
+                transform-origin: center 84px;
+            }
+
+            .hour-hand {
+                height: 52px;
+            }
+
+            .minute-hand {
+                height: 70px;
+            }
+
+            .right-side {
+                padding: 50px 30px;
+            }
+
+            .welcome-text h2 {
+                font-size: 28px;
+            }
+
+            .welcome-text p {
+                font-size: 16px;
+            }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Decorative Side -->
+        <div class="left-side">
+            <div class="clock-illustration">
+                <div class="clock-circle">
+                    <div class="clock-marks">
+                        <div class="clock-mark"></div>
+                        <div class="clock-mark"></div>
+                        <div class="clock-mark"></div>
+                        <div class="clock-mark"></div>
+                        <div class="clock-mark"></div>
+                        <div class="clock-mark"></div>
+                        <div class="clock-mark"></div>
+                        <div class="clock-mark"></div>
+                        <div class="clock-mark"></div>
+                        <div class="clock-mark"></div>
+                        <div class="clock-mark"></div>
+                        <div class="clock-mark"></div>
+                    </div>
+                    <div class="clock-hand hour-hand"></div>
+                    <div class="clock-hand minute-hand"></div>
+                    <div class="clock-center"></div>
+                </div>
+            </div>
+            
+            <div class="welcome-text">
+                <h2>Welcome Back</h2>
+                <p>Time waits for no one.<br>Make every moment count.</p>
+            </div>
+        </div>
+
+        <!-- Right Form Side -->
+        <div class="right-side">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+
+            <div class="brand">
+                <h1>TIME MANAGER</h1>
+                <p>Master Your Time, Master Your Life</p>
+            </div>
+
+            <div id="errorMessage" role="alert"></div>
+            <div id="successMessage" role="alert"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        required 
+                        placeholder="your@email.com" 
+                        autocomplete="email"
+                        aria-label="Email address">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            required 
+                            placeholder="Enter your password" 
+                            autocomplete="current-password"
+                            aria-label="Password">
+                        <button type="button" class="password-toggle" id="togglePassword" aria-label="Toggle password visibility">
+                            👁️
+                        </button>
+                    </div>
+                    <div class="forgot-password">
+                        <a href="#" id="forgotPasswordLink">Forgot password?</a>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="loginBtn">Sign In</button>
+            </form>
+
+            <p class="text-center">
+                Don't have an account? <a href="signup.html">Create one</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 40px; border-radius: 20px; max-width: 450px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+            <h2 style="margin-bottom: 16px; color: var(--dark); font-size: 24px;">Reset Password</h2>
+            <p style="color: var(--text-muted); margin-bottom: 24px; line-height: 1.6;">Enter your email address and we'll send you a link to reset your password.</p>
+            
+            <div id="resetErrorMessage" style="display: none; padding: 12px 16px; margin-bottom: 16px; background: var(--error-bg); color: var(--error); border-radius: 10px; font-size: 14px;"></div>
+            <div id="resetSuccessMessage" style="display: none; padding: 12px 16px; margin-bottom: 16px; background: #d4edda; color: #155724; border-radius: 10px; font-size: 14px;"></div>
+            
+            <form id="resetPasswordForm">
+                <div class="form-group">
+                    <label for="resetEmail">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="resetEmail" 
+                        required 
+                        placeholder="your@email.com" 
+                        style="width: 100%; padding: 14px 18px; border: 2px solid var(--border); border-radius: 12px; font-size: 15px; background: var(--light-gray);">
+                </div>
+                
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="button" id="cancelResetBtn" style="flex: 1; padding: 14px; border: 2px solid var(--border); border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; background: white; color: var(--dark); transition: all 0.2s;">Cancel</button>
+                    <button type="submit" id="resetBtn" class="btn btn-primary" style="flex: 1; margin: 0;">Send Reset Link</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Site Theme script -->
+    <script src="js/theme.js"></script>
+    <script>
+        (function(){
+            const btn = document.getElementById('themeToggle');
+            if (!btn) return;
+            
+            function updateIcon() {
+                const theme = (window.getCurrentTheme && window.getCurrentTheme()) || 
+                             document.documentElement.getAttribute('data-theme') || 'light';
+                btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+            }
+            
+            btn.addEventListener('click', function(){
+                const nextTheme = window.toggleTheme && window.toggleTheme();
+                btn.textContent = nextTheme === 'dark' ? '☀️' : '🌙';
+            });
+            
+            updateIcon();
+        })();
+    </script>
+
+    <!-- Firebase SDK Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdumb-uPE6WHwBXFQCPNmbJhvEFJk8QXw",
+            authDomain: "mobilenweb.firebaseapp.com",
+            projectId: "mobilenweb",
+            storageBucket: "mobilenweb.firebasestorage.app",
+            messagingSenderId: "607111737809",
+            appId: "1:607111737809:web:792450cdca348fd95730f0",
+            measurementId: "G-7SQ84PH2B2"
+        };
+
+        window.addEventListener('load', function() {
+            if (typeof firebase === 'undefined') {
+                showError('Firebase SDK failed to load. Please refresh the page.');
+                return;
+            }
+
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+            } catch (error) {
+                showError('Failed to initialize Firebase: ' + error.message);
+                return;
+            }
+
+            const auth = firebase.auth();
+            const db = firebase.firestore();
+
+            // Elements
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const errorMessageDiv = document.getElementById('errorMessage');
+            const successMessageDiv = document.getElementById('successMessage');
+            const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+            const forgotPasswordModal = document.getElementById('forgotPasswordModal');
+            const resetPasswordForm = document.getElementById('resetPasswordForm');
+            const cancelResetBtn = document.getElementById('cancelResetBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const resetErrorMessage = document.getElementById('resetErrorMessage');
+            const resetSuccessMessage = document.getElementById('resetSuccessMessage');
+            
+            // Password toggle functionality
+            const passwordInput = document.getElementById('password');
+            const togglePasswordBtn = document.getElementById('togglePassword');
+            
+            togglePasswordBtn.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                togglePasswordBtn.textContent = type === 'password' ? '👁️' : '👁️‍🗨️';
+                togglePasswordBtn.setAttribute('aria-label', type === 'password' ? 'Show password' : 'Hide password');
+            });
+
+            // Helper functions
+            function showError(message) {
+                errorMessageDiv.textContent = message;
+                errorMessageDiv.style.display = 'block';
+                successMessageDiv.style.display = 'none';
+            }
+
+            function showSuccess(message) {
+                successMessageDiv.textContent = message;
+                successMessageDiv.style.display = 'block';
+                errorMessageDiv.style.display = 'none';
+            }
+
+            function hideMessages() {
+                errorMessageDiv.style.display = 'none';
+                successMessageDiv.style.display = 'none';
+            }
+
+            function showResetError(message) {
+                resetErrorMessage.textContent = message;
+                resetErrorMessage.style.display = 'block';
+                resetSuccessMessage.style.display = 'none';
+            }
+
+            function showResetSuccess(message) {
+                resetSuccessMessage.textContent = message;
+                resetSuccessMessage.style.display = 'block';
+                resetErrorMessage.style.display = 'none';
+            }
+
+            function hideResetMessages() {
+                resetErrorMessage.style.display = 'none';
+                resetSuccessMessage.style.display = 'none';
+            }
+
+            // Auth state listener
+            auth.onAuthStateChanged(async function(user) {
+                if (user) {
+                    console.log('[Login] User logged in:', user.email);
+                    
+                    try {
+                        const userDoc = await db.collection('users').doc(user.uid).get();
+                        
+                        if (!userDoc.exists) {
+                            console.log('[Login] Creating missing user document for:', user.email);
+                            
+                            await db.collection('users').doc(user.uid).set({
+                                uid: user.uid,
+                                email: user.email,
+                                fullName: user.displayName || user.email.split('@')[0],
+                                displayName: user.displayName || user.email.split('@')[0],
+                                role: 'user',
+                                photoURL: user.photoURL || null,
+                                emailVerified: user.emailVerified,
+                                online: true,
+                                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                                lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                            
+                            console.log('[Login] User document created successfully');
+                        } else {
+                            await db.collection('users').doc(user.uid).update({
+                                online: true,
+                                lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                        }
+                    } catch (error) {
+                        console.error('[Login] Error checking/creating user document:', error);
+                    }
+                    
+                    window.location.href = '/dashboard.html';
+                }
+            });
+
+            // Login form submission
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                hideMessages();
+
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+
+                if (!email || !password) {
+                    showError('Please fill in all fields');
+                    return;
+                }
+
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = '<span class="spinner"></span>Signing in...';
+
+                try {
+                    await auth.signInWithEmailAndPassword(email, password);
+                } catch (error) {
+                    let displayError = 'Login failed. Please try again.';
+                    
+                    switch(error.code) {
+                        case 'auth/user-not-found':
+                            displayError = 'No account found with this email address.';
+                            break;
+                        case 'auth/wrong-password':
+                            displayError = 'Incorrect password. Please try again.';
+                            break;
+                        case 'auth/invalid-email':
+                            displayError = 'Invalid email address format.';
+                            break;
+                        case 'auth/too-many-requests':
+                            displayError = 'Too many failed attempts. Please try again later.';
+                            break;
+                        case 'auth/invalid-credential':
+                            displayError = 'Invalid email or password.';
+                            break;
+                        case 'auth/user-disabled':
+                            displayError = 'This account has been disabled.';
+                            break;
+                    }
+                    
+                    showError(displayError);
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Sign In';
+                }
+            });
+
+            // Forgot password modal
+            forgotPasswordLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                forgotPasswordModal.style.display = 'flex';
+                hideResetMessages();
+                document.getElementById('resetEmail').value = '';
+            });
+
+            cancelResetBtn.addEventListener('click', function() {
+                forgotPasswordModal.style.display = 'none';
+            });
+
+            forgotPasswordModal.addEventListener('click', function(e) {
+                if (e.target === forgotPasswordModal) {
+                    forgotPasswordModal.style.display = 'none';
+                }
+            });
+
+            // Password reset form submission
+            resetPasswordForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                hideResetMessages();
+
+                const email = document.getElementById('resetEmail').value.trim();
+
+                if (!email) {
+                    showResetError('Please enter your email address');
+                    return;
+                }
+
+                resetBtn.disabled = true;
+                resetBtn.innerHTML = '<span class="spinner"></span>Sending...';
+
+                try {
+                    await auth.sendPasswordResetEmail(email);
+                    showResetSuccess('Password reset link sent! Check your email inbox.');
+                    
+                    setTimeout(() => {
+                        forgotPasswordModal.style.display = 'none';
+                        showSuccess('Password reset email sent successfully!');
+                    }, 3000);
+                } catch (error) {
+                    let displayError = 'Failed to send reset email.';
+                    
+                    switch(error.code) {
+                        case 'auth/user-not-found':
+                            displayError = 'No account found with this email address.';
+                            break;
+                        case 'auth/invalid-email':
+                            displayError = 'Invalid email address format.';
+                            break;
+                        case 'auth/too-many-requests':
+                            displayError = 'Too many requests. Please try again later.';
+                            break;
+                    }
+                    
+                    showResetError(displayError);
+                } finally {
+                    resetBtn.disabled = false;
+                    resetBtn.textContent = 'Send Reset Link';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

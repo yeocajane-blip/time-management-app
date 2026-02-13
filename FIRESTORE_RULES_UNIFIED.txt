@@ -1,0 +1,148 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // HELPER FUNCTIONS
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    // Check if user is authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+    
+    // Check if user is accessing their own data
+    function isUser(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Validate task data
+    function isValidTask(data) {
+      return data.title is string &&
+             data.completed is bool &&
+             data.createdAt is timestamp;
+    }
+    
+    // Validate schedule event data
+    function isValidScheduleEvent(data) {
+      return data.title is string &&
+             data.date is timestamp &&
+             data.time is string;
+    }
+    
+    // Validate timer data
+    function isValidTimer(data) {
+      return data.seconds is number &&
+             data.minutes is number &&
+             data.hours is number &&
+             data.isRunning is bool;
+    }
+    
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // USER ROOT DOCUMENTS
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    match /users/{userId} {
+      // User can read their own profile
+      allow read: if isUser(userId);
+      
+      // User can create their profile during signup
+      allow create: if isUser(userId);
+      
+      // User can update their profile
+      allow update: if isUser(userId);
+      
+      // Don't allow delete of root user document
+      allow delete: if false;
+      
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      // PROFILE SUBCOLLECTION
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      
+      match /profile/{document=**} {
+        allow read: if isUser(userId);
+        allow write: if isUser(userId);
+      }
+      
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      // TASKS SUBCOLLECTION
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      
+      match /tasks/{taskId} {
+        // User can read their own tasks
+        allow read: if isUser(userId);
+        
+        // User can create tasks (must include title, completed, createdAt)
+        allow create: if isUser(userId) &&
+                        isValidTask(request.resource.data);
+        
+        // User can update their tasks
+        allow update: if isUser(userId) &&
+                        isValidTask(resource.data);
+        
+        // User can delete their tasks
+        allow delete: if isUser(userId);
+      }
+      
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      // SCHEDULE EVENTS SUBCOLLECTION
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      
+      match /scheduleEvents/{eventId} {
+        // User can read their schedule events
+        allow read: if isUser(userId);
+        
+        // User can create schedule events
+        allow create: if isUser(userId) &&
+                        isValidScheduleEvent(request.resource.data);
+        
+        // User can update their schedule events
+        allow update: if isUser(userId) &&
+                        isValidScheduleEvent(resource.data);
+        
+        // User can delete their schedule events
+        allow delete: if isUser(userId);
+      }
+      
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      // TIMER SUBCOLLECTION
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      
+      match /timer/{timerDoc} {
+        // User can read their timer
+        allow read: if isUser(userId);
+        
+        // User can write to their timer (create/update)
+        allow write: if isUser(userId);
+      }
+      
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      // SETTINGS SUBCOLLECTION
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      
+      match /settings/{settingsDoc} {
+        // User can read their settings
+        allow read: if isUser(userId);
+        
+        // User can write to their settings
+        allow write: if isUser(userId);
+      }
+      
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      // CATCH-ALL FOR OTHER SUBCOLLECTIONS
+      // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      
+      match /{document=**} {
+        allow read, write: if isUser(userId);
+      }
+    }
+    
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // DENY ALL OTHER ACCESS
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

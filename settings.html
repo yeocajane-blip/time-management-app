@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Time Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-light: #f5f7fa;
+            --bg-white: #ffffff;
+            --text-dark: #2d3748;
+            --text-gray: #718096;
+            --text-light: #a0aec0;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.1);
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
+        }
+
+        html[data-theme='dark'] {
+            --bg-light: #1a202c;
+            --bg-white: #2d3748;
+            --text-dark: #f7fafc;
+            --text-gray: #cbd5e0;
+            --text-light: #a0aec0;
+            --border-color: #4a5568;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--primary-gradient);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand-text {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left-color: white;
+            font-weight: 600;
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+            margin-right: 12px;
+            width: 24px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-white);
+            padding: 20px 40px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-icon {
+            font-size: 32px;
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Sync Status Banner */
+        .sync-status {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sync-icon {
+            font-size: 24px;
+            animation: rotate 2s linear infinite;
+        }
+
+        .sync-status.synced .sync-icon {
+            animation: none;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .sync-info {
+            flex: 1;
+        }
+
+        .sync-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+
+        .sync-subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* Settings Section */
+        .settings-section {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s;
+        }
+
+        .settings-section:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .section-icon {
+            font-size: 28px;
+        }
+
+        .settings-section h2 {
+            font-size: 22px;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .settings-section > p {
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-bottom: 24px;
+            margin-left: 40px;
+        }
+
+        /* Setting Item */
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            gap: 20px;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .setting-emoji {
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .setting-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .setting-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+
+        .setting-description {
+            font-size: 13px;
+            color: var(--text-gray);
+            line-height: 1.4;
+        }
+
+        .setting-control {
+            flex-shrink: 0;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            background: #cbd5e0;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #667eea;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        /* Dropdown */
+        .setting-dropdown {
+            padding: 10px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            min-width: 150px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .setting-dropdown:hover {
+            border-color: #667eea;
+        }
+
+        .setting-dropdown:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Slider */
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 200px;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .setting-slider {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .setting-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+        }
+
+        .setting-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .setting-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
+        }
+
+        .slider-value {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 15px;
+            min-width: 45px;
+            text-align: right;
+        }
+
+        /* Alert Message */
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            min-width: 320px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert.show {
+            display: flex;
+        }
+
+        .alert.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid #48bb78;
+        }
+
+        .alert.error {
+            background: #fed7d7;
+            color: #c53030;
+            border-left: 4px solid #f56565;
+        }
+
+        .alert-icon {
+            font-size: 24px;
+        }
+
+        .alert-message {
+            flex: 1;
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-danger {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(197, 48, 48, 0.4);
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #f6ad55, #ed8936);
+            color: white;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(246, 173, 85, 0.4);
+        }
+
+        /* Danger Zone */
+        .danger-zone {
+            border: 2px solid #fed7d7;
+            background: linear-gradient(135deg, rgba(254, 215, 215, 0.1), rgba(254, 215, 215, 0.05));
+        }
+
+        .danger-zone h2 {
+            color: #c53030;
+        }
+
+        .danger-zone .section-header {
+            color: #c53030;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .brand-text {
+                display: none;
+            }
+
+            .nav-item span:not(.icon) {
+                display: none;
+            }
+
+            .nav-item .icon {
+                margin-right: 0;
+            }
+
+            .main-content {
+                margin-left: 70px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .page-title {
+                font-size: 20px;
+            }
+
+            .settings-section {
+                padding: 24px 20px;
+            }
+
+            .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .setting-left {
+                width: 100%;
+            }
+
+            .setting-control {
+                width: 100%;
+            }
+
+            .slider-container,
+            .setting-dropdown {
+                width: 100%;
+            }
+
+            .alert {
+                min-width: auto;
+                max-width: calc(100vw - 40px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="dashboard.html" class="logo-container">
+                    <div class="logo">⏰</div>
+                    <span class="brand-text">Time Manager</span>
+                </a>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="tasks.html" class="nav-item">
+                    <span class="icon">📋</span>
+                    <span>Tasks</span>
+                </a>
+                <a href="timer.html" class="nav-item">
+                    <span class="icon">⏱️</span>
+                    <span>Timer</span>
+                </a>
+                <a href="schedule.html" class="nav-item">
+                    <span class="icon">📅</span>
+                    <span>Schedule</span>
+                </a>
+                <a href="admin.html" class="nav-item admin-only" style="display: none;">
+                    <span class="icon">👥</span>
+                    <span>Users</span>
+                </a>
+                <a href="analytics.html" class="nav-item admin-only" style="display: none;">
+                    <span class="icon">📈</span>
+                    <span>Analytics</span>
+                </a>
+                <a href="settings.html" class="nav-item active">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="logoutBtnSidebar" class="btn btn-secondary">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="page-title">
+                    <span class="page-icon">⚙️</span>
+                    <span>Settings</span>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="content">
+                <div class="container">
+                    <!-- Sync Status -->
+                    <div class="sync-status synced" id="syncStatus">
+                        <span class="sync-icon">✓</span>
+                        <div class="sync-info">
+                            <div class="sync-title">Settings Synced</div>
+                            <div class="sync-subtitle">Changes sync automatically across all your devices</div>
+                        </div>
+                    </div>
+
+                    <!-- Alert -->
+                    <div id="alert" class="alert">
+                        <span class="alert-icon"></span>
+                        <span class="alert-message"></span>
+                    </div>
+
+                    <!-- Appearance Settings -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <span class="section-icon">🎨</span>
+                            <h2>Appearance</h2>
+                        </div>
+                        <p>Customize how the app looks</p>
+
+                        <div class="setting-item">
+                            <div class="setting-left">
+                                <span class="setting-emoji">🌙</span>
+                                <div class="setting-info">
+                                    <div class="setting-label">Dark Mode</div>
+                                    <div class="setting-description">Enable dark theme across all devices</div>
+                                </div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="toggle-switch" id="darkModeToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notifications Settings -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <span class="section-icon">🔔</span>
+                            <h2>Notifications</h2>
+                        </div>
+                        <p>Control how you receive notifications</p>
+
+                        <div class="setting-item">
+                            <div class="setting-left">
+                                <span class="setting-emoji">🔔</span>
+                                <div class="setting-info">
+                                    <div class="setting-label">Push Notifications</div>
+                                    <div class="setting-description">Receive notifications on all devices</div>
+                                </div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="toggle-switch active" id="notificationsToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-left">
+                                <span class="setting-emoji">🔊</span>
+                                <div class="setting-info">
+                                    <div class="setting-label">Sound</div>
+                                    <div class="setting-description">Play notification sounds</div>
+                                </div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="toggle-switch active" id="soundToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-left">
+                                <span class="setting-emoji">📳</span>
+                                <div class="setting-info">
+                                    <div class="setting-label">Vibration</div>
+                                    <div class="setting-description">Enable vibration for notifications</div>
+                                </div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="toggle-switch active" id="vibrationToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timer Settings -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <span class="section-icon">⏱️</span>
+                            <h2>Timer Settings</h2>
+                        </div>
+                        <p>Configure your timer preferences</p>
+
+                        <div class="setting-item">
+                            <div class="setting-left">
+                                <span class="setting-emoji">🔔</span>
+                                <div class="setting-info">
+                                    <div class="setting-label">Timer Sound</div>
+                                    <div class="setting-description">Choose timer completion sound</div>
+                                </div>
+                            </div>
+                            <div class="setting-control">
+                                <select class="setting-dropdown" id="timerSoundSelect">
+                                    <option value="default">Default</option>
+                                    <option value="gentle">Gentle</option>
+                                    <option value="bell">Bell</option>
+                                    <option value="chime">Chime</option>
+                                    <option value="silent">Silent</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-left">
+                                <span class="setting-emoji">🔉</span>
+                                <div class="setting-info">
+                                    <div class="setting-label">Volume</div>
+                                    <div class="setting-description">Adjust timer sound volume</div>
+                                </div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="slider-container">
+                                    <div class="slider-wrapper">
+                                        <input type="range" min="0" max="100" value="70" class="setting-slider" id="volumeSlider">
+                                        <div class="slider-value"><span id="volumeValue">70</span>%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-left">
+                                <span class="setting-emoji">💾</span>
+                                <div class="setting-info">
+                                    <div class="setting-label">Auto Save Sessions</div>
+                                    <div class="setting-description">Automatically save timer sessions</div>
+                                </div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="toggle-switch active" id="autoSaveToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- General Settings -->
+                    <div class="settings-section">
+                        <div class="section-header">
+                            <span class="section-icon">⚡</span>
+                            <h2>General</h2>
+                        </div>
+                        <p>General app settings</p>
+
+                        <div class="setting-item">
+                            <div class="setting-left">
+                                <span class="setting-emoji">📊</span>
+                                <div class="setting-info">
+                                    <div class="setting-label">Show Statistics</div>
+                                    <div class="setting-description">Display productivity stats on dashboard</div>
+                                </div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="toggle-switch active" id="showStatsToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-left">
+                                <span class="setting-emoji">📈</span>
+                                <div class="setting-info">
+                                    <div class="setting-label">Analytics</div>
+                                    <div class="setting-description">Help improve the app with anonymous usage data</div>
+                                </div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="toggle-switch" id="analyticsToggle">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Danger Zone -->
+                    <div class="settings-section danger-zone">
+                        <div class="section-header">
+                            <span class="section-icon">⚠️</span>
+                            <h2>Danger Zone</h2>
+                        </div>
+                        <p>Irreversible actions - proceed with caution</p>
+
+                        <div class="button-group">
+                            <button class="btn btn-logout" id="logoutBtn">
+                                🚪 Logout from All Devices
+                            </button>
+                            <button class="btn btn-danger" id="deleteAccountBtn">
+                                🗑️ Delete Account Permanently
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase SDK Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Settings Script -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdumb-uPE6WHwBXFQCPNmbJhvEFJk8QXw",
+            authDomain: "mobilenweb.firebaseapp.com",
+            projectId: "mobilenweb",
+            storageBucket: "mobilenweb.firebasestorage.app",
+            messagingSenderId: "607111737809",
+            appId: "1:607111737809:web:792450cdca348fd95730f0",
+            measurementId: "G-7SQ84PH2B2"
+        };
+
+        window.addEventListener('load', function() {
+            console.log('[Settings] Page loaded, initializing...');
+
+            if (typeof firebase === 'undefined') {
+                showAlert('Firebase SDK failed to load. Please refresh the page.', 'error');
+                return;
+            }
+
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                    console.log('[Settings] Firebase initialized successfully');
+                }
+            } catch (error) {
+                console.error('[Settings] Firebase initialization error:', error);
+                showAlert('Failed to initialize. Please refresh the page.', 'error');
+                return;
+            }
+
+            const auth = firebase.auth();
+            const db = firebase.firestore();
+
+            let currentUser = null;
+            let settingsListener = null;
+
+            // Default settings
+            let settings = {
+                darkMode: false,
+                notifications: true,
+                sound: true,
+                vibration: true,
+                autoSave: true,
+                showStats: true,
+                analytics: false,
+                timerSound: 'default',
+                volume: 0.7
+            };
+
+            // Auth state
+            auth.onAuthStateChanged(async function(user) {
+                if (!user) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                console.log('[Settings] User authenticated:', user.email);
+                currentUser = user;
+
+                await loadSettings();
+                setupRealtimeSync();
+                checkAdminStatus(user.uid);
+            });
+
+            // Load settings from Firestore
+            async function loadSettings() {
+                if (!currentUser) return;
+
+                try {
+                    const doc = await db.collection('users')
+                        .doc(currentUser.uid)
+                        .collection('settings')
+                        .doc('preferences')
+                        .get();
+
+                    if (doc.exists) {
+                        settings = { ...settings, ...doc.data() };
+                    } else {
+                        // Save default settings
+                        await saveSettings();
+                    }
+
+                    applySettings();
+                    console.log('[Settings] Settings loaded successfully');
+                } catch (error) {
+                    console.error('[Settings] Error loading settings:', error);
+                    showAlert('Failed to load settings', 'error');
+                }
+            }
+
+            // Setup real-time sync
+            function setupRealtimeSync() {
+                if (!currentUser) return;
+
+                settingsListener = db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('settings')
+                    .doc('preferences')
+                    .onSnapshot((doc) => {
+                        if (doc.exists) {
+                            settings = { ...settings, ...doc.data() };
+                            applySettings();
+                            showSyncStatus(true);
+                        }
+                    }, (error) => {
+                        console.error('[Settings] Error listening to settings:', error);
+                        showSyncStatus(false);
+                    });
+            }
+
+            // Apply settings to UI
+            function applySettings() {
+                // Apply dark mode to page
+                if (settings.darkMode) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+                setToggle('darkModeToggle', settings.darkMode);
+
+                // Notifications
+                setToggle('notificationsToggle', settings.notifications);
+                setToggle('soundToggle', settings.sound);
+                setToggle('vibrationToggle', settings.vibration);
+
+                // Timer
+                document.getElementById('timerSoundSelect').value = settings.timerSound;
+                document.getElementById('volumeSlider').value = settings.volume * 100;
+                document.getElementById('volumeValue').textContent = Math.round(settings.volume * 100);
+                setToggle('autoSaveToggle', settings.autoSave);
+
+                // General
+                setToggle('showStatsToggle', settings.showStats);
+                setToggle('analyticsToggle', settings.analytics);
+            }
+
+            // Save settings to Firestore
+            async function saveSettings() {
+                if (!currentUser) return;
+
+                try {
+                    showSyncStatus(false);
+
+                    await db.collection('users')
+                        .doc(currentUser.uid)
+                        .collection('settings')
+                        .doc('preferences')
+                        .set({
+                            ...settings,
+                            lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
+
+                    setTimeout(() => showSyncStatus(true), 500);
+                } catch (error) {
+                    console.error('[Settings] Error saving settings:', error);
+                    showAlert('Failed to save settings', 'error');
+                }
+            }
+
+            // Toggle helper functions
+            function setToggle(id, active) {
+                const toggle = document.getElementById(id);
+                if (active) {
+                    toggle.classList.add('active');
+                } else {
+                    toggle.classList.remove('active');
+                }
+            }
+
+            function setupToggle(id, key) {
+                document.getElementById(id).addEventListener('click', function() {
+                    settings[key] = !settings[key];
+                    setToggle(id, settings[key]);
+                    saveSettings();
+                    showAlert('Setting updated!', 'success');
+                });
+            }
+
+            // Dark mode toggle - sync with Firestore
+            document.getElementById('darkModeToggle').addEventListener('click', async function() {
+                if (!currentUser) return;
+                
+                const newDarkMode = !settings.darkMode;
+                settings.darkMode = newDarkMode;
+                setToggle('darkModeToggle', newDarkMode);
+                
+                // Apply immediately
+                if (newDarkMode) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+                
+                // Save to Firestore
+                await saveSettings();
+                showAlert('Theme updated across all devices!', 'success');
+            });
+
+            // Setup other toggles
+            setupToggle('notificationsToggle', 'notifications');
+            setupToggle('soundToggle', 'sound');
+            setupToggle('vibrationToggle', 'vibration');
+            setupToggle('autoSaveToggle', 'autoSave');
+            setupToggle('showStatsToggle', 'showStats');
+            setupToggle('analyticsToggle', 'analytics');
+
+            // Dropdowns
+            document.getElementById('timerSoundSelect').addEventListener('change', function() {
+                settings.timerSound = this.value;
+                saveSettings();
+                showAlert('Timer sound updated!', 'success');
+            });
+
+            // Volume slider
+            document.getElementById('volumeSlider').addEventListener('input', function() {
+                const value = this.value;
+                document.getElementById('volumeValue').textContent = value;
+                settings.volume = value / 100;
+            });
+
+            document.getElementById('volumeSlider').addEventListener('change', function() {
+                saveSettings();
+                showAlert('Volume updated!', 'success');
+            });
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            document.getElementById('logoutBtnSidebar').addEventListener('click', logout);
+
+            async function logout() {
+                try {
+                    await auth.signOut();
+                    window.location.href = '/login.html';
+                } catch (error) {
+                    console.error('[Settings] Logout error:', error);
+                    window.location.href = '/login.html';
+                }
+            }
+
+            // Delete account
+            document.getElementById('deleteAccountBtn').addEventListener('click', async function() {
+                if (!confirm('⚠️ WARNING: This will permanently delete your account and ALL your data.\n\nThis action CANNOT be undone!\n\nAre you absolutely sure?')) {
+                    return;
+                }
+
+                const email = prompt('Type your email address to confirm deletion:');
+                if (email !== currentUser.email) {
+                    showAlert('Email does not match. Deletion cancelled.', 'error');
+                    return;
+                }
+
+                try {
+                    // Delete user data from Firestore
+                    await db.collection('users').doc(currentUser.uid).delete();
+                    
+                    // Delete auth account
+                    await currentUser.delete();
+                    
+                    showAlert('Account deleted successfully', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 1500);
+                } catch (error) {
+                    console.error('[Settings] Delete error:', error);
+                    showAlert('Error deleting account. You may need to log in again first.', 'error');
+                }
+            });
+
+            // Show sync status
+            function showSyncStatus(synced) {
+                const status = document.getElementById('syncStatus');
+                const icon = status.querySelector('.sync-icon');
+                
+                if (synced) {
+                    status.classList.add('synced');
+                    icon.textContent = '✓';
+                } else {
+                    status.classList.remove('synced');
+                    icon.textContent = '⟳';
+                }
+            }
+
+            // Show alert
+            function showAlert(message, type) {
+                const alert = document.getElementById('alert');
+                const icon = alert.querySelector('.alert-icon');
+                const messageEl = alert.querySelector('.alert-message');
+                
+                icon.textContent = type === 'success' ? '✅' : '❌';
+                messageEl.textContent = message;
+                alert.className = `alert ${type} show`;
+
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                }, 3000);
+            }
+
+            async function checkAdminStatus(uid) {
+                try {
+                    const userDoc = await db.collection('users').doc(uid).get();
+                    const userData = userDoc.data();
+
+                    if (userData?.role === 'admin') {
+                        document.querySelectorAll('.admin-only').forEach(el => {
+                            el.style.display = 'flex';
+                        });
+                    }
+                } catch (error) {
+                    console.error('[Settings] Error checking admin status:', error);
+                }
+            }
+
+            console.log('[Settings] Initialization complete');
+        });
+    </script>
+</body>
+</html>

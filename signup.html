@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Time Manager</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --dark: #2c3e50;
+            --darker: #1a252f;
+            --light-gray: #f8f9fa;
+            --border: #e0e6ed;
+            --text-muted: #7f8c8d;
+            --error: #e74c3c;
+            --error-bg: #fadbd8;
+            --success: #27ae60;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated background particles */
+        body::before,
+        body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        body::before {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            top: -250px;
+            left: -250px;
+        }
+
+        body::after {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+            bottom: -200px;
+            right: -200px;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 50px) scale(1.1); }
+        }
+
+        .container {
+            display: flex;
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Left side - Decorative */
+        .left-side {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-side::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 20px,
+                rgba(255,255,255,0.03) 20px,
+                rgba(255,255,255,0.03) 40px
+            );
+            animation: slide 30s linear infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .hourglass-illustration {
+            width: 140px;
+            height: 220px;
+            position: relative;
+            margin-bottom: 40px;
+            z-index: 1;
+        }
+
+        .hourglass {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .hourglass-frame {
+            width: 100%;
+            height: 100%;
+            border: 8px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            position: relative;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 0 40px rgba(0,0,0,0.2),
+                inset 0 0 40px rgba(255,255,255,0.1);
+            clip-path: polygon(
+                20% 0%, 80% 0%,
+                80% 10%, 60% 45%,
+                55% 50%, 60% 55%,
+                80% 90%, 80% 100%,
+                20% 100%, 20% 90%,
+                40% 55%, 45% 50%,
+                40% 45%, 20% 10%
+            );
+        }
+
+        .sand-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+        }
+
+        .sand-top {
+            position: absolute;
+            top: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50%;
+            height: 35%;
+            background: rgba(255, 255, 255, 0.7);
+            clip-path: polygon(0% 0%, 100% 0%, 80% 100%, 20% 100%);
+            animation: sandFall 3s ease-in-out infinite;
+        }
+
+        .sand-bottom {
+            position: absolute;
+            bottom: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 45%;
+            height: 25%;
+            background: rgba(255, 255, 255, 0.7);
+            clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+            animation: sandAccumulate 3s ease-in-out infinite;
+        }
+
+        .sand-stream {
+            position: absolute;
+            top: 48%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 8%;
+            background: rgba(255, 255, 255, 0.6);
+            animation: stream 3s ease-in-out infinite;
+        }
+
+        @keyframes sandFall {
+            0%, 100% { height: 35%; opacity: 1; }
+            50% { height: 20%; opacity: 0.8; }
+        }
+
+        @keyframes sandAccumulate {
+            0%, 100% { height: 25%; }
+            50% { height: 35%; }
+        }
+
+        @keyframes stream {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        .welcome-text {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-text h2 {
+            font-size: 36px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .welcome-text p {
+            font-size: 18px;
+            opacity: 0.95;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        /* Right side - Form */
+        .right-side {
+            flex: 1;
+            padding: 50px 55px;
+            background: white;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Custom scrollbar */
+        .right-side::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .right-side::-webkit-scrollbar-track {
+            background: var(--light-gray);
+            border-radius: 10px;
+        }
+
+        .right-side::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        .right-side::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--light-gray);
+            border: 2px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .theme-toggle:hover {
+            background: white;
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .theme-toggle:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .brand h1 {
+            font-size: 32px;
+            color: var(--dark);
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: var(--light-gray);
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+
+        input::placeholder {
+            color: #a0aec0;
+        }
+
+        /* Password toggle */
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            font-size: 20px;
+            color: var(--text-muted);
+            transition: color 0.2s;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .password-toggle:hover {
+            color: var(--dark);
+        }
+
+        .password-toggle:focus {
+            outline: none;
+            color: var(--primary);
+        }
+
+        html[data-theme='dark'] .password-toggle {
+            color: #718096;
+        }
+
+        html[data-theme='dark'] .password-toggle:hover {
+            color: #e2e8f0;
+        }
+
+        .password-strength {
+            height: 5px;
+            background: var(--border);
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.4s ease;
+            border-radius: 10px;
+        }
+
+        .strength-weak { 
+            width: 33%; 
+            background: linear-gradient(90deg, #e74c3c, #ec7063);
+        }
+        
+        .strength-medium { 
+            width: 66%; 
+            background: linear-gradient(90deg, #f39c12, #f8c471);
+        }
+        
+        .strength-strong { 
+            width: 100%; 
+            background: linear-gradient(90deg, #27ae60, #52be80);
+        }
+
+        .password-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .password-hint::before {
+            content: 'ℹ️';
+            font-size: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #errorMessage,
+        #successMessage {
+            display: none;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #errorMessage {
+            background: var(--error-bg);
+            color: var(--error);
+            border-left: 4px solid var(--error);
+        }
+
+        #successMessage {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid var(--success);
+        }
+
+        .text-center {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .text-center a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .text-center a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        /* Dark theme */
+        html[data-theme='dark'] {
+            --light-gray: #1a1f2e;
+            --border: #2d3748;
+            --text-muted: #a0aec0;
+        }
+
+        html[data-theme='dark'] .right-side {
+            background: #0f1419;
+            color: #f7fafc;
+        }
+
+        html[data-theme='dark'] .brand h1 {
+            color: #f7fafc;
+        }
+
+        html[data-theme='dark'] label {
+            color: #e2e8f0;
+        }
+
+        html[data-theme='dark'] input {
+            background: #1a1f2e;
+            color: #f7fafc;
+            border-color: #2d3748;
+        }
+
+        html[data-theme='dark'] input:focus {
+            background: #242b3d;
+            border-color: var(--primary);
+        }
+
+        html[data-theme='dark'] input::placeholder {
+            color: #718096;
+        }
+
+        html[data-theme='dark'] .theme-toggle {
+            background: #1a1f2e;
+            border-color: #2d3748;
+        }
+
+        html[data-theme='dark'] .theme-toggle:hover {
+            background: #242b3d;
+        }
+
+        html[data-theme='dark'] .right-side::-webkit-scrollbar-track {
+            background: #1a1f2e;
+        }
+
+        html[data-theme='dark'] .right-side::-webkit-scrollbar-thumb {
+            background: #2d3748;
+        }
+
+        html[data-theme='dark'] .right-side::-webkit-scrollbar-thumb:hover {
+            background: #4a5568;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                max-width: 480px;
+            }
+
+            .left-side {
+                padding: 50px 30px;
+            }
+
+            .hourglass-illustration {
+                width: 100px;
+                height: 160px;
+            }
+
+            .right-side {
+                padding: 40px 30px;
+                max-height: none;
+            }
+
+            .welcome-text h2 {
+                font-size: 28px;
+            }
+
+            .welcome-text p {
+                font-size: 16px;
+            }
+
+            .brand h1 {
+                font-size: 28px;
+            }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .requirements-list {
+            margin-top: 8px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .requirements-list li {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 3px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .requirements-list li::before {
+            content: '○';
+            color: var(--border);
+            font-size: 14px;
+        }
+
+        .requirements-list li.valid::before {
+            content: '✓';
+            color: var(--success);
+        }
+
+        .requirements-list li.invalid::before {
+            content: '✗';
+            color: var(--error);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Decorative Side -->
+        <div class="left-side">
+            <div class="hourglass-illustration">
+                <div class="hourglass">
+                    <div class="hourglass-frame"></div>
+                    <div class="sand-container">
+                        <div class="sand-top"></div>
+                        <div class="sand-stream"></div>
+                        <div class="sand-bottom"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="welcome-text">
+                <h2>Begin Your Journey</h2>
+                <p>Every great achievement<br>starts with a single moment.</p>
+            </div>
+        </div>
+
+        <!-- Right Form Side -->
+        <div class="right-side">
+            <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+
+            <div class="brand">
+                <h1>TIME MANAGER</h1>
+                <p>Master Your Time, Master Your Life</p>
+            </div>
+
+            <div id="errorMessage" role="alert"></div>
+            <div id="successMessage" role="alert"></div>
+
+            <form id="signupForm">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input 
+                        type="text" 
+                        id="fullName" 
+                        required 
+                        placeholder="Enter your full name" 
+                        autocomplete="name"
+                        aria-label="Full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        required 
+                        placeholder="your@email.com" 
+                        autocomplete="email"
+                        aria-label="Email address">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            required 
+                            placeholder="Create a strong password" 
+                            autocomplete="new-password"
+                            aria-label="Password">
+                        <button type="button" class="password-toggle" id="togglePassword" aria-label="Toggle password visibility">
+                            👁️
+                        </button>
+                    </div>
+                    <div class="password-strength">
+                        <div id="passwordStrengthBar" class="password-strength-bar"></div>
+                    </div>
+                    <p class="password-hint">Use at least 6 characters with a mix of letters and numbers</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <div class="password-wrapper">
+                        <input 
+                            type="password" 
+                            id="confirmPassword" 
+                            required 
+                            placeholder="Re-enter your password" 
+                            autocomplete="new-password"
+                            aria-label="Confirm password">
+                        <button type="button" class="password-toggle" id="toggleConfirmPassword" aria-label="Toggle password visibility">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="signupBtn">Create Account</button>
+            </form>
+
+            <p class="text-center">
+                Already have an account? <a href="login.html">Sign in</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Site Theme script -->
+    <script src="js/theme.js"></script>
+    <script>
+        (function(){
+            const btn = document.getElementById('themeToggle');
+            if (!btn) return;
+            
+            function updateIcon() {
+                const theme = (window.getCurrentTheme && window.getCurrentTheme()) || 
+                             document.documentElement.getAttribute('data-theme') || 'light';
+                btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+            }
+            
+            btn.addEventListener('click', function(){
+                const nextTheme = window.toggleTheme && window.toggleTheme();
+                btn.textContent = nextTheme === 'dark' ? '☀️' : '🌙';
+            });
+            
+            updateIcon();
+        })();
+    </script>
+
+    <!-- Firebase SDK Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdumb-uPE6WHwBXFQCPNmbJhvEFJk8QXw",
+            authDomain: "mobilenweb.firebaseapp.com",
+            projectId: "mobilenweb",
+            storageBucket: "mobilenweb.firebasestorage.app",
+            messagingSenderId: "607111737809",
+            appId: "1:607111737809:web:792450cdca348fd95730f0",
+            measurementId: "G-7SQ84PH2B2"
+        };
+
+        window.addEventListener('load', function() {
+            if (typeof firebase === 'undefined') {
+                showError('Firebase SDK failed to load. Please refresh the page.');
+                return;
+            }
+
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+            } catch (error) {
+                showError('Failed to initialize Firebase: ' + error.message);
+                return;
+            }
+
+            const auth = firebase.auth();
+            const db = firebase.firestore();
+
+            // Elements
+            const signupForm = document.getElementById('signupForm');
+            const signupBtn = document.getElementById('signupBtn');
+            const errorMessageDiv = document.getElementById('errorMessage');
+            const successMessageDiv = document.getElementById('successMessage');
+            const passwordStrengthBar = document.getElementById('passwordStrengthBar');
+            
+            // Password inputs and toggle buttons
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const togglePasswordBtn = document.getElementById('togglePassword');
+            const toggleConfirmPasswordBtn = document.getElementById('toggleConfirmPassword');
+            
+            
+            // Password toggle functionality
+            togglePasswordBtn.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                togglePasswordBtn.textContent = type === 'password' ? '👁️' : '👁️‍🗨️';
+                togglePasswordBtn.setAttribute('aria-label', type === 'password' ? 'Show password' : 'Hide password');
+            });
+            
+            toggleConfirmPasswordBtn.addEventListener('click', function() {
+                const type = confirmPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                confirmPasswordInput.setAttribute('type', type);
+                toggleConfirmPasswordBtn.textContent = type === 'password' ? '👁️' : '👁️‍🗨️';
+                toggleConfirmPasswordBtn.setAttribute('aria-label', type === 'password' ? 'Show password' : 'Hide password');
+            });
+
+            // Helper functions
+            function showError(message) {
+                errorMessageDiv.textContent = message;
+                errorMessageDiv.style.display = 'block';
+                successMessageDiv.style.display = 'none';
+            }
+
+            function showSuccess(message) {
+                successMessageDiv.textContent = message;
+                successMessageDiv.style.display = 'block';
+                errorMessageDiv.style.display = 'none';
+            }
+
+            function hideMessages() {
+                errorMessageDiv.style.display = 'none';
+                successMessageDiv.style.display = 'none';
+            }
+
+            // Password strength checker
+            function checkPasswordStrength(password) {
+                let strength = 0;
+                if (password.length >= 6) strength++;
+                if (password.length >= 10) strength++;
+                if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+                if (/\d/.test(password)) strength++;
+                if (/[^a-zA-Z0-9]/.test(password)) strength++;
+                return strength;
+            }
+
+            // Password strength indicator
+            passwordInput.addEventListener('input', function() {
+                const password = passwordInput.value;
+                const strength = checkPasswordStrength(password);
+                
+                passwordStrengthBar.className = 'password-strength-bar';
+                
+                if (password.length === 0) {
+                    passwordStrengthBar.style.width = '0%';
+                    return;
+                }
+                
+                if (strength < 2) {
+                    passwordStrengthBar.classList.add('strength-weak');
+                } else if (strength < 4) {
+                    passwordStrengthBar.classList.add('strength-medium');
+                } else {
+                    passwordStrengthBar.classList.add('strength-strong');
+                }
+            });
+
+            // Auth state listener
+            auth.onAuthStateChanged(function(user) {
+                if (user) {
+                    console.log('[Signup] User authenticated, redirecting to dashboard');
+                    window.location.href = '/login.html';
+                }
+            });
+
+            // Signup form submission
+            signupForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                hideMessages();
+
+                const fullName = document.getElementById('fullName').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const password = passwordInput.value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                // Validation
+                if (!fullName || !email || !password || !confirmPassword) {
+                    showError('Please fill in all fields');
+                    return;
+                }
+
+                if (fullName.length < 2) {
+                    showError('Please enter your full name');
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    showError('Passwords do not match');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    showError('Password must be at least 6 characters long');
+                    return;
+                }
+
+                signupBtn.disabled = true;
+                signupBtn.innerHTML = '<span class="spinner"></span>Creating Account...';
+
+                try {
+                    console.log('[Signup] Creating account for:', email);
+                    
+                    // Create Firebase Auth account
+                    const result = await auth.createUserWithEmailAndPassword(email, password);
+                    
+                    console.log('[Signup] Auth account created, UID:', result.user.uid);
+                    console.log('[Signup] Creating Firestore document...');
+                    
+                    // Create Firestore user document
+                    await db.collection('users').doc(result.user.uid).set({
+                        uid: result.user.uid,
+                        email: email,
+                        fullName: fullName,
+                        displayName: fullName,
+                        role: 'user',
+                        photoURL: null,
+                        emailVerified: false,
+                        online: true,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    
+                    console.log('[Signup] ✓ Firestore document created successfully');
+                    
+                    showSuccess('Account created successfully! Redirecting...');
+                    
+                    // Redirect to dashboard (onAuthStateChanged will also handle this)
+                    setTimeout(() => {
+                        window.location.href = '/dashboard.html';
+                    }, 1000);
+                } catch (error) {
+                    console.error('[Signup] Error:', error);
+                    
+                    let displayError = 'Signup failed. Please try again.';
+                    
+                    switch(error.code) {
+                        case 'auth/email-already-in-use':
+                            displayError = 'This email is already registered. Please sign in instead.';
+                            break;
+                        case 'auth/invalid-email':
+                            displayError = 'Invalid email address format.';
+                            break;
+                        case 'auth/weak-password':
+                            displayError = 'Password is too weak. Please use a stronger password.';
+                            break;
+                        case 'auth/operation-not-allowed':
+                            displayError = 'Email/password accounts are not enabled. Please contact support.';
+                            break;
+                        case 'auth/network-request-failed':
+                            displayError = 'Network error. Please check your connection and try again.';
+                            break;
+                        default:
+                            displayError = error.message || 'Signup failed. Please try again.';
+                    }
+                    
+                    showError(displayError);
+                    signupBtn.disabled = false;
+                    signupBtn.textContent = 'Create Account';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

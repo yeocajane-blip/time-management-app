@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "607111737809",
+    "project_id": "mobilenweb",
+    "storage_bucket": "mobilenweb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:607111737809:android:7e554d3b624116625730f0",
+        "android_client_info": {
+          "package_name": "TimeManagement.com"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYlNvED_wOw-Erp6oDZJyuCV3sMOGmCq4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:607111737809:android:b3e0e722f1867c085730f0",
+        "android_client_info": {
+          "package_name": "com.example.time_management_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYlNvED_wOw-Erp6oDZJyuCV3sMOGmCq4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

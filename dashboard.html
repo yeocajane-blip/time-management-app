@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Time Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="js/theme.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-light: #f5f7fa;
+            --bg-white: #ffffff;
+            --text-dark: #2d3748;
+            --text-gray: #718096;
+            --text-light: #a0aec0;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        html[data-theme='dark'] {
+            --bg-light: #1a202c;
+            --bg-white: #2d3748;
+            --text-dark: #f7fafc;
+            --text-gray: #cbd5e0;
+            --text-light: #a0aec0;
+            --border-color: #4a5568;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--primary-gradient);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand-text {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left-color: white;
+            font-weight: 600;
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+            margin-right: 12px;
+            width: 24px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-white);
+            padding: 20px 40px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-icon {
+            font-size: 32px;
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .profile-trigger:hover {
+            background: var(--bg-light);
+            border-color: var(--border-color);
+        }
+
+        .profile-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .profile-name {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 15px;
+        }
+
+        .profile-email {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        .dropdown-arrow {
+            font-size: 18px;
+            color: var(--text-gray);
+            transition: transform 0.3s;
+        }
+
+        .profile-trigger.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-white);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            min-width: 320px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            border: 1px solid var(--border-color);
+        }
+
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dropdown-avatar-wrapper {
+            position: relative;
+        }
+
+        .dropdown-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 32px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .dropdown-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .dropdown-avatar:hover::after {
+            content: '📷';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .dropdown-user-info {
+            text-align: center;
+        }
+
+        .dropdown-user-name {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .dropdown-user-email {
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        .dropdown-section {
+            padding: 8px;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            color: var(--text-dark);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-light);
+        }
+
+        .dropdown-item .icon {
+            font-size: 18px;
+            color: var(--text-gray);
+        }
+
+        .dropdown-item.logout {
+            color: #e53e3e;
+        }
+
+        .dropdown-item.logout:hover {
+            background: #fed7d7;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 8px 0;
+        }
+
+        /* Dark Mode Toggle */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-light);
+        }
+
+        .theme-toggle-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            background: #cbd5e0;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #667eea;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(22px);
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .welcome-section {
+            margin-bottom: 32px;
+        }
+
+        .welcome-section h2 {
+            font-size: 32px;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .welcome-section p {
+            color: var(--text-gray);
+            font-size: 16px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 28px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            font-size: 48px;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 16px;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-label {
+            color: var(--text-gray);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .stat-desc {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            margin-bottom: 40px;
+        }
+
+        .quick-actions h3 {
+            font-size: 20px;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .action-btn {
+            background: var(--bg-white);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-dark);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.2);
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .action-btn .icon {
+            font-size: 32px;
+        }
+
+        /* Recent Section */
+        .recent-section {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .recent-section h3 {
+            font-size: 20px;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .task-item:hover {
+            transform: translateX(4px);
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        .task-priority {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-high {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .priority-medium {
+            background: #feebc8;
+            color: #c05621;
+        }
+
+        .priority-low {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .task-status {
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-light);
+            padding: 40px;
+            font-size: 16px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            color: var(--text-gray);
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Hidden file input */
+        #profileImageInput {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .brand-text {
+                display: none;
+            }
+
+            .nav-item span:not(.icon) {
+                display: none;
+            }
+
+            .nav-item .icon {
+                margin-right: 0;
+            }
+
+            .main-content {
+                margin-left: 70px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .page-title {
+                font-size: 20px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .dropdown-arrow {
+                display: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Overlay for dropdown */
+        .dropdown-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: transparent;
+            z-index: 999;
+            display: none;
+        }
+
+        .dropdown-overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="dashboard.html" class="logo-container">
+                    <div class="logo">⏰</div>
+                    <span class="brand-text">Time Manager</span>
+                </a>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="tasks.html" class="nav-item">
+                    <span class="icon">📋</span>
+                    <span>Tasks</span>
+                </a>
+                <a href="timer.html" class="nav-item">
+                    <span class="icon">⏱️</span>
+                    <span>Timer</span>
+                </a>
+                <a href="schedule.html" class="nav-item">
+                    <span class="icon">📅</span>
+                    <span>Schedule</span>
+                </a>
+                <a href="admin.html" class="nav-item admin-only" style="display: none;">
+                    <span class="icon">👥</span>
+                    <span>Users</span>
+                </a>
+                <a href="analytics.html" class="nav-item admin-only" style="display: none;">
+                    <span class="icon">📈</span>
+                    <span>Analytics</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn btn-secondary btn-block">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="page-title">
+                    <span class="page-icon">📊</span>
+                    <span>Dashboard</span>
+                </div>
+                
+                <!-- Profile Dropdown -->
+                <div class="profile-dropdown">
+                    <div class="profile-trigger" id="profileTrigger">
+                        <div class="profile-avatar" id="headerAvatar">?</div>
+                        <div class="profile-info">
+                            <div class="profile-name" id="headerName">Loading...</div>
+                            <div class="profile-email" id="headerEmail">user@example.com</div>
+                        </div>
+                        <span class="dropdown-arrow">▼</span>
+                    </div>
+                    
+                    <div class="dropdown-overlay" id="dropdownOverlay"></div>
+                    
+                    <div class="dropdown-menu" id="dropdownMenu">
+                        <div class="dropdown-header">
+                            <div class="dropdown-avatar-wrapper">
+                                <div class="dropdown-avatar" id="dropdownAvatar">?</div>
+                                <input type="file" id="profileImageInput" accept="image/*">
+                            </div>
+                            <div class="dropdown-user-info">
+                                <div class="dropdown-user-name" id="dropdownName">Loading...</div>
+                                <div class="dropdown-user-email" id="dropdownEmail">user@example.com</div>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <div class="dropdown-section">
+                            <div class="theme-toggle" id="themeToggle">
+                                <div class="theme-toggle-info">
+                                    <span class="icon" id="themeIcon">🌙</span>
+                                    <span id="themeText">Dark Mode</span>
+                                </div>
+                                <div class="toggle-switch" id="toggleSwitch">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <div class="dropdown-section">
+                            <a href="settings.html" class="dropdown-item">
+                                <span class="icon">⚙️</span>
+                                <span>Settings</span>
+                            </a>
+                            <a href="schedule.html" class="dropdown-item">
+                                <span class="icon">👤</span>
+                                <span>Schedule</span>
+                            </a>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <div class="dropdown-section">
+                            <button class="dropdown-item logout" id="dropdownLogout">
+                                <span class="icon">🚪</span>
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="content">
+                <div class="welcome-section">
+                    <h2 id="welcomeMessage">Welcome back!</h2>
+                    <p>Here's your productivity overview</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Tasks Today</div>
+                            <div class="stat-value" id="tasksToday">0</div>
+                            <div class="stat-desc" id="tasksCompletedDesc">0 completed</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Time Tracked</div>
+                            <div class="stat-value" id="timeTracked">0h 0m</div>
+                            <div class="stat-desc">Total time this week</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Productivity</div>
+                            <div class="stat-value" id="completionRate">0%</div>
+                            <div class="stat-desc">Completion rate</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h3>Quick Actions</h3>
+                    <div class="actions-grid">
+                        <a href="tasks.html" class="action-btn">
+                            <span class="icon">➕</span>
+                            <span>Create Task</span>
+                        </a>
+                        <a href="timer.html" class="action-btn">
+                            <span class="icon">⏱️</span>
+                            <span>Start Timer</span>
+                        </a>
+                        <a href="schedule.html" class="action-btn">
+                            <span class="icon">📅</span>
+                            <span>View Schedule</span>
+                        </a>
+                        <a href="settings.html" class="action-btn">
+                            <span class="icon">⚙️</span>
+                            <span>Settings</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Recent Tasks -->
+                <div class="recent-section">
+                    <h3>Recent Tasks</h3>
+                    <div id="recentTasks" class="tasks-list">
+                        <div class="loading">
+                            <div>
+                                <div class="spinner"></div>
+                                <p>Loading tasks...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase SDK Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    
+    <!-- Dashboard Script -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdumb-uPE6WHwBXFQCPNmbJhvEFJk8QXw",
+            authDomain: "mobilenweb.firebaseapp.com",
+            projectId: "mobilenweb",
+            storageBucket: "mobilenweb.firebasestorage.app",
+            messagingSenderId: "607111737809",
+            appId: "1:607111737809:web:792450cdca348fd95730f0",
+            measurementId: "G-7SQ84PH2B2"
+        };
+
+        window.addEventListener('load', function() {
+            console.log('[Dashboard] Page loaded, initializing...');
+
+            if (typeof firebase === 'undefined') {
+                console.error('[Dashboard] Firebase SDK not loaded!');
+                alert('Firebase SDK failed to load. Please refresh the page.');
+                return;
+            }
+
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                    console.log('[Dashboard] Firebase initialized successfully');
+                }
+            } catch (error) {
+                console.error('[Dashboard] Firebase initialization error:', error);
+                return;
+            }
+
+            const auth = firebase.auth();
+            const db = firebase.firestore();
+            const storage = firebase.storage();
+
+            // ✅ Initialize theme sync
+            window.initializeThemeSync(auth, db);
+            
+            let currentUser = null;
+
+            // Profile dropdown functionality
+            const profileTrigger = document.getElementById('profileTrigger');
+            const dropdownMenu = document.getElementById('dropdownMenu');
+            const dropdownOverlay = document.getElementById('dropdownOverlay');
+
+            profileTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggleDropdown();
+            });
+
+            dropdownOverlay.addEventListener('click', function() {
+                closeDropdown();
+            });
+
+            function toggleDropdown() {
+                const isActive = dropdownMenu.classList.contains('active');
+                if (isActive) {
+                    closeDropdown();
+                } else {
+                    openDropdown();
+                }
+            }
+
+            function openDropdown() {
+                dropdownMenu.classList.add('active');
+                dropdownOverlay.classList.add('active');
+                profileTrigger.classList.add('active');
+            }
+
+            function closeDropdown() {
+                dropdownMenu.classList.remove('active');
+                dropdownOverlay.classList.remove('active');
+                profileTrigger.classList.remove('active');
+            }
+
+            // Profile Image Upload
+            const profileImageInput = document.getElementById('profileImageInput');
+            const dropdownAvatar = document.getElementById('dropdownAvatar');
+
+            dropdownAvatar.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileImageInput.click();
+            });
+
+            profileImageInput.addEventListener('change', async function(e) {
+                const file = e.target.files[0];
+                if (!file || !auth.currentUser) return;
+
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select an image file (JPG, PNG, GIF)');
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Image size should be less than 5MB');
+                    return;
+                }
+
+                try {
+                    console.log('[Dashboard] Uploading profile image...');
+                    
+                    const storageRef = storage.ref(`profile-images/${auth.currentUser.uid}/${Date.now()}_${file.name}`);
+                    const snapshot = await storageRef.put(file);
+                    const downloadURL = await snapshot.ref.getDownloadURL();
+
+                    await db.collection('users').doc(auth.currentUser.uid).set({
+                        profileImage: downloadURL,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
+
+                    updateProfileImage(downloadURL);
+                    console.log('[Dashboard] Profile image uploaded successfully');
+                } catch (error) {
+                    console.error('[Dashboard] Error uploading image:', error);
+                    alert('Failed to upload image. Please try again.');
+                }
+            });
+
+            function updateProfileImage(url) {
+                const avatars = [
+                    document.getElementById('headerAvatar'),
+                    document.getElementById('dropdownAvatar')
+                ];
+                
+                avatars.forEach(avatar => {
+                    if (avatar) {
+                        avatar.innerHTML = `<img src="${url}" alt="Profile">`;
+                    }
+                });
+            }
+
+            // ✅ Theme toggle - uses theme.js
+            const themeToggle = document.getElementById('themeToggle');
+
+            themeToggle.addEventListener('click', async function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                await window.toggleTheme();
+            });
+
+            // Logout
+            document.getElementById('dropdownLogout').addEventListener('click', logout);
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+
+            async function logout() {
+                try {
+                    await auth.signOut();
+                    console.log('[Dashboard] User logged out');
+                    window.location.href = '/login.html';
+                } catch (error) {
+                    console.error('[Dashboard] Logout error:', error);
+                    window.location.href = '/login.html';
+                }
+            }
+
+            // Check authentication
+            auth.onAuthStateChanged(async function(user) {
+                if (!user) {
+                    console.log('[Dashboard] No user logged in, redirecting to login...');
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                console.log('[Dashboard] User authenticated:', user.email);
+                currentUser = user;
+
+                await loadUserData(user);
+                await loadDashboardStats(user.uid);
+                await loadRecentTasks(user.uid);
+                await checkAdminStatus(user.uid);
+            });
+
+            // Load user data
+            async function loadUserData(user) {
+                try {
+                    const userDoc = await db.collection('users').doc(user.uid).get();
+                    const userData = userDoc.data();
+
+                    const displayName = userData?.fullName || userData?.displayName || user.displayName || user.email.split('@')[0];
+                    const initial = displayName.charAt(0).toUpperCase();
+                    
+                    document.getElementById('headerName').textContent = displayName;
+                    document.getElementById('dropdownName').textContent = displayName;
+                    document.getElementById('welcomeMessage').textContent = `Welcome back, ${displayName.split(' ')[0]}!`;
+                    
+                    document.getElementById('headerEmail').textContent = user.email;
+                    document.getElementById('dropdownEmail').textContent = user.email;
+                    
+                    if (userData?.profileImage) {
+                        updateProfileImage(userData.profileImage);
+                    } else {
+                        document.getElementById('headerAvatar').textContent = initial;
+                        document.getElementById('dropdownAvatar').textContent = initial;
+                    }
+
+                    console.log('[Dashboard] User data loaded');
+                } catch (error) {
+                    console.error('[Dashboard] Error loading user data:', error);
+                    document.getElementById('headerName').textContent = user.email;
+                    document.getElementById('dropdownName').textContent = user.email;
+                }
+            }
+
+            // Load dashboard stats
+            async function loadDashboardStats(uid) {
+                try {
+                    console.log('[Dashboard] Loading stats for user:', uid);
+
+                    const tasksSnapshot = await db.collection('tasks')
+                        .where('userId', '==', uid)
+                        .get();
+
+                    const tasks = tasksSnapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+
+                    console.log('[Dashboard] Found tasks:', tasks.length);
+
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+
+                    const tasksToday = tasks.filter(task => {
+                        if (!task.createdAt) return false;
+                        const taskDate = task.createdAt.toDate();
+                        taskDate.setHours(0, 0, 0, 0);
+                        return taskDate.getTime() === today.getTime();
+                    });
+
+                    const completedToday = tasksToday.filter(t => t.status === 'completed').length;
+                    const totalCompleted = tasks.filter(t => t.status === 'completed').length;
+                    const completionRate = tasks.length > 0 ? Math.round((totalCompleted / tasks.length) * 100) : 0;
+
+                    let totalTimeTracked = 0;
+                    try {
+                        const oneWeekAgo = new Date();
+                        oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+                        const sessionsSnapshot = await db.collection('timerSessions')
+                            .where('userId', '==', uid)
+                            .where('createdAt', '>=', oneWeekAgo)
+                            .get();
+
+                        totalTimeTracked = sessionsSnapshot.docs.reduce((sum, doc) => {
+                            return sum + (doc.data().duration || 0);
+                        }, 0);
+
+                        console.log('[Dashboard] Timer sessions:', sessionsSnapshot.docs.length);
+                    } catch (error) {
+                        console.log('[Dashboard] Timer sessions collection not found or empty');
+                    }
+
+                    document.getElementById('tasksToday').textContent = tasksToday.length;
+                    document.getElementById('tasksCompletedDesc').textContent = `${completedToday} completed`;
+                    document.getElementById('timeTracked').textContent = formatTime(totalTimeTracked);
+                    document.getElementById('completionRate').textContent = `${completionRate}%`;
+
+                    console.log('[Dashboard] Stats updated');
+                } catch (error) {
+                    console.error('[Dashboard] Error loading stats:', error);
+                }
+            }
+
+            // Load recent tasks
+            async function loadRecentTasks(uid) {
+                try {
+                    console.log('[Dashboard] Loading recent tasks...');
+
+                    const tasksSnapshot = await db.collection('tasks')
+                        .where('userId', '==', uid)
+                        .orderBy('createdAt', 'desc')
+                        .limit(5)
+                        .get();
+
+                    const tasks = tasksSnapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+
+                    const container = document.getElementById('recentTasks');
+
+                    if (tasks.length === 0) {
+                        container.innerHTML = '<p class="empty-state">No tasks yet. Create one to get started!</p>';
+                        console.log('[Dashboard] No tasks found');
+                        return;
+                    }
+
+                    container.innerHTML = tasks.map(task => {
+                        const dueDate = task.dueDate ? new Date(task.dueDate.toDate()).toLocaleDateString() : 'No date';
+                        const status = task.status === 'completed' ? '✓ Done' : '○ Pending';
+                        const priority = task.priority || 'low';
+
+                        return `
+                            <div class="task-item">
+                                <div class="task-info">
+                                    <div class="task-title">${task.title}</div>
+                                    <div class="task-meta">
+                                        <span class="task-priority priority-${priority}">${priority}</span>
+                                        <span>Due: ${dueDate}</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="task-status">${status}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    console.log('[Dashboard] Loaded recent tasks:', tasks.length);
+                } catch (error) {
+                    console.error('[Dashboard] Error loading recent tasks:', error);
+                    document.getElementById('recentTasks').innerHTML = 
+                        '<p class="empty-state">No tasks yet. Create one to get started!</p>';
+                }
+            }
+
+            // Check admin status
+            async function checkAdminStatus(uid) {
+                try {
+                    const userDoc = await db.collection('users').doc(uid).get();
+                    const userData = userDoc.data();
+
+                    if (userData?.role === 'admin') {
+                        console.log('[Dashboard] User is admin');
+                        document.querySelectorAll('.admin-only').forEach(el => {
+                            el.style.display = 'flex';
+                        });
+                    }
+                } catch (error) {
+                    console.error('[Dashboard] Error checking admin status:', error);
+                }
+            }
+
+            function formatTime(seconds) {
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                return `${hours}h ${minutes}m`;
+            }
+
+            console.log('[Dashboard] All event listeners attached successfully');
+        });
+    </script>
+</body>
+</html>

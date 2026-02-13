@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Time Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5568d3;
+            --secondary: #764ba2;
+            --bg-light: #f5f7fa;
+            --bg-white: #ffffff;
+            --text-dark: #2d3748;
+            --text-gray: #718096;
+            --text-light: #a0aec0;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.1);
+            --admin-red: #e74c3c;
+            --success: #48bb78;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar - Red Admin Theme */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #c0392b 0%, #e74c3c 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand-content h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .brand-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left-color: white;
+            font-weight: 600;
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+            margin-right: 12px;
+            width: 24px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-white);
+            padding: 24px 40px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .page-icon {
+            font-size: 36px;
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: var(--bg-light);
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .user-info {
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        .dropdown-arrow {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card.total {
+            border-left-color: #3498db;
+        }
+
+        .stat-card.admins {
+            border-left-color: #e74c3c;
+        }
+
+        .stat-card.users {
+            border-left-color: #f39c12;
+        }
+
+        .stat-card.tasks {
+            border-left-color: #9b59b6;
+        }
+
+        .stat-icon {
+            font-size: 48px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: var(--bg-light);
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        /* Search and Filters */
+        .controls-section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: var(--text-gray);
+        }
+
+        .filter-select {
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            background: white;
+            cursor: pointer;
+            min-width: 150px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Users Table */
+        .users-section {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table thead {
+            background: var(--bg-light);
+        }
+
+        .users-table th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-gray);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .users-table td {
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .users-table tr:hover {
+            background: var(--bg-light);
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name-text {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+        }
+
+        .user-email-text {
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        /* Role Badge */
+        .role-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .role-badge.admin {
+            background: #ffe5e5;
+            color: #e74c3c;
+        }
+
+        .role-badge.user {
+            background: #e3f2fd;
+            color: #2196f3;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .action-btn.view {
+            background: #e3f2fd;
+            color: #2196f3;
+        }
+
+        .action-btn.view:hover {
+            background: #2196f3;
+            color: white;
+        }
+
+        .action-btn.edit {
+            background: #fff3e0;
+            color: #ff9800;
+        }
+
+        .action-btn.edit:hover {
+            background: #ff9800;
+            color: white;
+        }
+
+        .action-btn.delete {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .action-btn.delete:hover {
+            background: #f44336;
+            color: white;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px;
+        }
+
+        .spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Access Denied */
+        .access-denied {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .access-denied-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .access-denied h2 {
+            font-size: 28px;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+
+        .access-denied p {
+            color: var(--text-gray);
+            font-size: 16px;
+            margin-bottom: 24px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: var(--text-gray);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .brand-content, .brand-badge {
+                display: none;
+            }
+
+            .nav-item span:not(.icon) {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 70px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls-section {
+                flex-direction: column;
+            }
+
+            .filter-select {
+                width: 100%;
+            }
+
+            .user-info {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">👑</div>
+                <div class="brand-content">
+                    <h2>Admin Panel</h2>
+                    <span class="brand-badge">Admin</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="admin-dashboard.html" class="nav-item">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="admin.html" class="nav-item active">
+                    <span class="icon">👥</span>
+                    <span>User Management</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="icon">📈</span>
+                    <span>Analytics</span>
+                </a>
+             
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn btn-logout">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <span class="page-icon">📊</span>
+                    <div class="page-title">
+                        <h1>Admin Dashboard</h1>
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="headerAvatar">A</div>
+                        <div class="user-info">
+                            <div class="user-name" id="headerName">Admin</div>
+                            <div class="user-email" id="headerEmail">admin@example.com</div>
+                        </div>
+                        <span class="dropdown-arrow">▼</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="content" id="mainContent">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading dashboard...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase SDK Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdumb-uPE6WHwBXFQCPNmbJhvEFJk8QXw",
+            authDomain: "mobilenweb.firebaseapp.com",
+            projectId: "mobilenweb",
+            storageBucket: "mobilenweb.firebasestorage.app",
+            messagingSenderId: "607111737809",
+            appId: "1:607111737809:web:792450cdca348fd95730f0",
+            measurementId: "G-7SQ84PH2B2"
+        };
+
+        window.addEventListener('load', function() {
+            console.log('[Admin] Initializing...');
+
+            if (typeof firebase === 'undefined') {
+                alert('Firebase SDK failed to load. Please refresh the page.');
+                return;
+            }
+
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+
+            const auth = firebase.auth();
+            const db = firebase.firestore();
+            let currentUser = null;
+            let allUsers = [];
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', async function() {
+                try {
+                    await auth.signOut();
+                    window.location.href = '/login.html';
+                } catch (error) {
+                    console.error('[Admin] Logout error:', error);
+                }
+            });
+
+            // Auth check
+            auth.onAuthStateChanged(async function(user) {
+                if (!user) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                currentUser = user;
+
+                // Check admin status
+                const isAdmin = await checkAdminStatus(user.uid);
+                
+                if (!isAdmin) {
+                    showAccessDenied();
+                    return;
+                }
+
+                // Load admin profile
+                await loadAdminProfile(user);
+                
+                // Load dashboard
+                await loadDashboard();
+            });
+
+            async function checkAdminStatus(uid) {
+                try {
+                    const userDoc = await db.collection('users').doc(uid).get();
+                    return userDoc.data()?.role === 'admin';
+                } catch (error) {
+                    console.error('[Admin] Error checking status:', error);
+                    return false;
+                }
+            }
+
+            async function loadAdminProfile(user) {
+                try {
+                    const userDoc = await db.collection('users').doc(user.uid).get();
+                    const userData = userDoc.data();
+
+                    const displayName = userData?.fullName || userData?.displayName || 'Admin';
+                    const initial = displayName.charAt(0).toUpperCase();
+
+                    document.getElementById('headerName').textContent = displayName;
+                    document.getElementById('headerEmail').textContent = user.email;
+                    document.getElementById('headerAvatar').textContent = initial;
+                } catch (error) {
+                    console.error('[Admin] Error loading profile:', error);
+                }
+            }
+
+            async function loadDashboard() {
+                try {
+                    // Load users
+                    const usersSnapshot = await db.collection('users').get();
+                    allUsers = usersSnapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+
+                    // Load tasks count
+                    const tasksSnapshot = await db.collection('tasks').get();
+                    const totalTasks = tasksSnapshot.size;
+
+                    const adminCount = allUsers.filter(u => u.role === 'admin').length;
+                    const regularUsers = allUsers.filter(u => u.role !== 'admin').length;
+
+                    renderDashboard(allUsers.length, adminCount, regularUsers, totalTasks);
+                } catch (error) {
+                    console.error('[Admin] Error loading dashboard:', error);
+                    document.getElementById('mainContent').innerHTML = `
+                        <div class="empty-state">
+                            <p>Error loading dashboard. Please refresh the page.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            function renderDashboard(totalUsers, adminCount, regularUsers, totalTasks) {
+                const mainContent = document.getElementById('mainContent');
+
+                mainContent.innerHTML = `
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card total">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-content">
+                                <div class="stat-label">Total Users</div>
+                                <div class="stat-value">${totalUsers}</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card admins">
+                            <div class="stat-icon">👑</div>
+                            <div class="stat-content">
+                                <div class="stat-label">Administrators</div>
+                                <div class="stat-value">${adminCount}</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card users">
+                            <div class="stat-icon">🙋</div>
+                            <div class="stat-content">
+                                <div class="stat-label">Regular Users</div>
+                                <div class="stat-value">${regularUsers}</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card tasks">
+                            <div class="stat-icon">📋</div>
+                            <div class="stat-content">
+                                <div class="stat-label">Total Tasks</div>
+                                <div class="stat-value">${totalTasks}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="controls-section">
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="searchInput" placeholder="Search users by name or email...">
+                        </div>
+                        <select id="roleFilter" class="filter-select">
+                            <option value="all">All Roles</option>
+                            <option value="admin">Admin</option>
+                            <option value="user">User</option>
+                        </select>
+                        <select id="sortFilter" class="filter-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="name">Name (A-Z)</option>
+                        </select>
+                    </div>
+
+                    <!-- Users Table -->
+                    <div class="users-section">
+                        <div class="section-header">
+                            <h2 class="section-title">All Users (<span id="userCount">${totalUsers}</span>)</h2>
+                        </div>
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>USER</th>
+                                    <th>ROLE</th>
+                                    <th>JOINED</th>
+                                    <th>STATUS</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                // Add event listeners
+                document.getElementById('searchInput').addEventListener('input', filterUsers);
+                document.getElementById('roleFilter').addEventListener('change', filterUsers);
+                document.getElementById('sortFilter').addEventListener('change', filterUsers);
+
+                // Render users
+                renderUsers(allUsers);
+            }
+
+            function renderUsers(users) {
+                const tbody = document.getElementById('usersTableBody');
+                
+                if (users.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-gray);">
+                                No users found
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = users.map(user => {
+                    const initial = (user.fullName || user.displayName || user.email || 'U').charAt(0).toUpperCase();
+                    const joinDate = user.createdAt ? 
+                        new Date(user.createdAt.toDate()).toLocaleDateString('en-US', { 
+                            month: 'short', 
+                            day: 'numeric', 
+                            year: 'numeric' 
+                        }) : 
+                        'Unknown';
+                    
+                    const isAdmin = user.role === 'admin';
+                    
+                    return `
+                        <tr>
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-avatar-small">${initial}</div>
+                                    <div class="user-details">
+                                        <div class="user-name-text">${user.fullName || user.displayName || 'User'}</div>
+                                        <div class="user-email-text">${user.email}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="role-badge ${isAdmin ? 'admin' : 'user'}">
+                                    ${isAdmin ? '👑 ADMIN' : 'USER'}
+                                </span>
+                            </td>
+                            <td style="color: var(--text-gray);">${joinDate}</td>
+                            <td>
+                                <span class="status-badge">Active</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn view" title="View Details" onclick="viewUser('${user.id}')">👁️</button>
+                                    <button class="action-btn edit" title="${isAdmin ? 'Demote to User' : 'Promote to Admin'}" onclick="toggleRole('${user.id}', '${user.role || 'user'}')">📝</button>
+                                    <button class="action-btn delete" title="Delete User" onclick="deleteUser('${user.id}', '${user.email}')">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                document.getElementById('userCount').textContent = users.length;
+            }
+
+            function filterUsers() {
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                const roleFilter = document.getElementById('roleFilter').value;
+                const sortFilter = document.getElementById('sortFilter').value;
+
+                let filtered = allUsers.filter(user => {
+                    const matchesSearch = !searchTerm || 
+                        (user.fullName || '').toLowerCase().includes(searchTerm) ||
+                        (user.displayName || '').toLowerCase().includes(searchTerm) ||
+                        (user.email || '').toLowerCase().includes(searchTerm);
+                    
+                    const matchesRole = roleFilter === 'all' || 
+                        (roleFilter === 'admin' && user.role === 'admin') ||
+                        (roleFilter === 'user' && user.role !== 'admin');
+                    
+                    return matchesSearch && matchesRole;
+                });
+
+                // Sort
+                filtered.sort((a, b) => {
+                    if (sortFilter === 'newest') {
+                        return (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0);
+                    } else if (sortFilter === 'oldest') {
+                        return (a.createdAt?.toMillis() || 0) - (b.createdAt?.toMillis() || 0);
+                    } else if (sortFilter === 'name') {
+                        return (a.fullName || a.email || '').localeCompare(b.fullName || b.email || '');
+                    }
+                    return 0;
+                });
+
+                renderUsers(filtered);
+            }
+
+            window.viewUser = function(userId) {
+                const user = allUsers.find(u => u.id === userId);
+                if (user) {
+                    alert(`User Details:\n\nName: ${user.fullName || 'N/A'}\nEmail: ${user.email}\nRole: ${user.role || 'user'}\nJoined: ${user.createdAt ? new Date(user.createdAt.toDate()).toLocaleString() : 'Unknown'}`);
+                }
+            };
+
+            window.toggleRole = async function(userId, currentRole) {
+                const newRole = currentRole === 'admin' ? 'user' : 'admin';
+                const action = newRole === 'admin' ? 'promote' : 'demote';
+                
+                if (!confirm(`Are you sure you want to ${action} this user to ${newRole.toUpperCase()}?`)) {
+                    return;
+                }
+
+                try {
+                    await db.collection('users').doc(userId).update({
+                        role: newRole,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    
+                    alert(`User ${action}d successfully!`);
+                    await loadDashboard();
+                } catch (error) {
+                    console.error('[Admin] Error updating role:', error);
+                    alert('Failed to update user role. Please try again.');
+                }
+            };
+
+            window.deleteUser = async function(userId, userEmail) {
+                if (!confirm(`⚠️ WARNING: Delete user ${userEmail}?\n\nThis will permanently delete:\n- User account\n- All tasks\n- All timer sessions\n\nThis CANNOT be undone!`)) {
+                    return;
+                }
+
+                if (!confirm('Are you absolutely sure? Click OK to permanently delete.')) {
+                    return;
+                }
+
+                try {
+                    const batch = db.batch();
+
+                    // Delete user profile
+                    batch.delete(db.collection('users').doc(userId));
+
+                    // Delete tasks
+                    const tasksSnapshot = await db.collection('tasks')
+                        .where('userId', '==', userId)
+                        .get();
+                    tasksSnapshot.docs.forEach(doc => batch.delete(doc.ref));
+
+                    // Delete timer sessions
+                    const sessionsSnapshot = await db.collection('timerSessions')
+                        .where('userId', '==', userId)
+                        .get();
+                    sessionsSnapshot.docs.forEach(doc => batch.delete(doc.ref));
+
+                    await batch.commit();
+
+                    alert('User and all data deleted successfully!');
+                    await loadDashboard();
+                } catch (error) {
+                    console.error('[Admin] Error deleting user:', error);
+                    alert('Failed to delete user. Please try again.');
+                }
+            };
+
+            function showAccessDenied() {
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="access-denied">
+                        <div class="access-denied-icon">🚫</div>
+                        <h2>Access Denied</h2>
+                        <p>You don't have permission to view this page.<br>Admin access is required.</p>
+                        <a href="dashboard.html" class="btn btn-primary">Go to Dashboard</a>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer - Time Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="js/theme.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-light: #f5f7fa;
+            --bg-white: #ffffff;
+            --text-dark: #2d3748;
+            --text-gray: #718096;
+            --text-light: #a0aec0;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.1);
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
+        }
+
+        html[data-theme='dark'] {
+            --bg-light: #1a202c;
+            --bg-white: #2d3748;
+            --text-dark: #f7fafc;
+            --text-gray: #cbd5e0;
+            --text-light: #a0aec0;
+            --border-color: #4a5568;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--primary-gradient);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand-text {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left-color: white;
+            font-weight: 600;
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+            margin-right: 12px;
+            width: 24px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-white);
+            padding: 20px 40px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-icon {
+            font-size: 32px;
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .profile-trigger:hover {
+            background: var(--bg-light);
+            border-color: var(--border-color);
+        }
+
+        .profile-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .profile-name {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 15px;
+        }
+
+        .profile-email {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        .dropdown-arrow {
+            font-size: 18px;
+            color: var(--text-gray);
+            transition: transform 0.3s;
+        }
+
+        .profile-trigger.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-white);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            min-width: 320px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            border: 1px solid var(--border-color);
+        }
+
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dropdown-avatar-wrapper {
+            position: relative;
+        }
+
+        .dropdown-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 32px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .dropdown-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .dropdown-avatar:hover::after {
+            content: '📷';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .dropdown-user-info {
+            text-align: center;
+        }
+
+        .dropdown-user-name {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .dropdown-user-email {
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        .dropdown-section {
+            padding: 8px;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            color: var(--text-dark);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-light);
+        }
+
+        .dropdown-item .icon {
+            font-size: 18px;
+            color: var(--text-gray);
+        }
+
+        .dropdown-item.logout {
+            color: #e53e3e;
+        }
+
+        .dropdown-item.logout:hover {
+            background: #fed7d7;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 8px 0;
+        }
+
+        /* Dark Mode Toggle */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-light);
+        }
+
+        .theme-toggle-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            background: #cbd5e0;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #667eea;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(22px);
+        }
+
+        /* Overlay for dropdown */
+        .dropdown-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: transparent;
+            z-index: 999;
+            display: none;
+        }
+
+        .dropdown-overlay.active {
+            display: block;
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Timer Section */
+        .timer-section {
+            background: var(--bg-white);
+            border-radius: 20px;
+            padding: 48px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .timer-display {
+            margin-bottom: 40px;
+        }
+
+        .timer-value {
+            font-size: 80px;
+            font-weight: 700;
+            color: var(--text-dark);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 4px;
+            font-family: 'Courier New', monospace;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .timer-value span {
+            display: inline-block;
+            min-width: 80px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .timer-settings {
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-gray);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+            background: var(--bg-white);
+            color: var(--text-dark);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Session History */
+        .session-history {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .session-history h3 {
+            font-size: 20px;
+            color: var(--text-dark);
+            margin-bottom: 24px;
+            font-weight: 700;
+        }
+
+        .sessions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .session-item {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .session-item:hover {
+            transform: translateX(4px);
+        }
+
+        .session-info {
+            flex: 1;
+        }
+
+        .session-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            font-size: 16px;
+        }
+
+        .session-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        .session-duration {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 120px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-danger {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 8px 16px;
+            font-size: 14px;
+            min-width: auto;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-light);
+            padding: 40px;
+            font-size: 16px;
+        }
+
+        /* Status indicators */
+        .timer-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .status-idle {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .status-running {
+            background: #c6f6d5;
+            color: #22543d;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-paused {
+            background: #feebc8;
+            color: #c05621;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-gray);
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Hidden file input */
+        #profileImageInput {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .brand-text {
+                display: none;
+            }
+
+            .nav-item span:not(.icon) {
+                display: none;
+            }
+
+            .nav-item .icon {
+                margin-right: 0;
+            }
+
+            .main-content {
+                margin-left: 70px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .page-title {
+                font-size: 20px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .dropdown-arrow {
+                display: none;
+            }
+
+            .timer-section {
+                padding: 32px 20px;
+            }
+
+            .timer-value {
+                font-size: 56px;
+                letter-spacing: 2px;
+            }
+
+            .timer-value span {
+                min-width: 60px;
+            }
+
+            .timer-controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="dashboard.html" class="logo-container">
+                    <div class="logo">⏰</div>
+                    <span class="brand-text">Time Manager</span>
+                </a>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="tasks.html" class="nav-item">
+                    <span class="icon">📋</span>
+                    <span>Tasks</span>
+                </a>
+                <a href="timer.html" class="nav-item active">
+                    <span class="icon">⏱️</span>
+                    <span>Timer</span>
+                </a>
+                <a href="schedule.html" class="nav-item">
+                    <span class="icon">📅</span>
+                    <span>Schedule</span>
+                </a>
+                <a href="admin.html" class="nav-item admin-only" style="display: none;">
+                    <span class="icon">👥</span>
+                    <span>Users</span>
+                </a>
+                <a href="analytics.html" class="nav-item admin-only" style="display: none;">
+                    <span class="icon">📈</span>
+                    <span>Analytics</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn btn-secondary btn-block">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="page-title">
+                    <span class="page-icon">⏱️</span>
+                    <span>Timer</span>
+                </div>
+                
+                <!-- Profile Dropdown -->
+                <div class="profile-dropdown">
+                    <div class="profile-trigger" id="profileTrigger">
+                        <div class="profile-avatar" id="headerAvatar">?</div>
+                        <div class="profile-info">
+                            <div class="profile-name" id="headerName">Loading...</div>
+                            <div class="profile-email" id="headerEmail">user@example.com</div>
+                        </div>
+                        <span class="dropdown-arrow">▼</span>
+                    </div>
+                    
+                    <div class="dropdown-overlay" id="dropdownOverlay"></div>
+                    
+                    <div class="dropdown-menu" id="dropdownMenu">
+                        <div class="dropdown-header">
+                            <div class="dropdown-avatar-wrapper">
+                                <div class="dropdown-avatar" id="dropdownAvatar">?</div>
+                                <input type="file" id="profileImageInput" accept="image/*">
+                            </div>
+                            <div class="dropdown-user-info">
+                                <div class="dropdown-user-name" id="dropdownName">Loading...</div>
+                                <div class="dropdown-user-email" id="dropdownEmail">user@example.com</div>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <div class="dropdown-section">
+                            <div class="theme-toggle" id="themeToggle">
+                                <div class="theme-toggle-info">
+                                    <span class="icon" id="themeIcon">🌙</span>
+                                    <span id="themeText">Dark Mode</span>
+                                </div>
+                                <div class="toggle-switch" id="toggleSwitch">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <div class="dropdown-section">
+                            <a href="settings.html" class="dropdown-item">
+                                <span class="icon">⚙️</span>
+                                <span>Settings</span>
+                            </a>
+                            <a href="schedule.html" class="dropdown-item">
+                                <span class="icon">📅</span>
+                                <span>Schedule</span>
+                            </a>
+                        </div>
+                        
+                        <div class="dropdown-divider"></div>
+                        
+                        <div class="dropdown-section">
+                            <button class="dropdown-item logout" id="dropdownLogout">
+                                <span class="icon">🚪</span>
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="content">
+                <div class="timer-section">
+                    <div id="timerStatus" class="timer-status status-idle">
+                        <span class="status-dot"></span>
+                        <span>Ready to start</span>
+                    </div>
+
+                    <div class="timer-display">
+                        <div class="timer-value">
+                            <span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
+                        </div>
+                    </div>
+
+                    <div class="timer-controls">
+                        <button id="startBtn" class="btn btn-primary">▶ Start</button>
+                        <button id="pauseBtn" class="btn btn-primary" style="display: none;">⏸ Pause</button>
+                        <button id="resetBtn" class="btn btn-secondary">↻ Reset</button>
+                        <button id="saveBtn" class="btn btn-primary">💾 Save Session</button>
+                    </div>
+
+                    <div class="timer-settings">
+                        <div class="form-group">
+                            <label for="timerTitle">Session Title</label>
+                            <input type="text" id="timerTitle" placeholder="What are you working on?">
+                        </div>
+                        <div class="form-group">
+                            <label for="timerTask">Link to Task (Optional)</label>
+                            <select id="timerTask">
+                                <option value="">Select a task...</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Session History -->
+                <div class="session-history">
+                    <h3>Session History</h3>
+                    <div id="sessionsList" class="sessions-list">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <p>Loading sessions...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase SDK Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <!-- Timer Script -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdumb-uPE6WHwBXFQCPNmbJhvEFJk8QXw",
+            authDomain: "mobilenweb.firebaseapp.com",
+            projectId: "mobilenweb",
+            storageBucket: "mobilenweb.firebasestorage.app",
+            messagingSenderId: "607111737809",
+            appId: "1:607111737809:web:792450cdca348fd95730f0",
+            measurementId: "G-7SQ84PH2B2"
+        };
+
+        window.addEventListener('load', function() {
+            console.log('[Timer] Page loaded, initializing...');
+
+            if (typeof firebase === 'undefined') {
+                console.error('[Timer] Firebase SDK not loaded!');
+                alert('Firebase SDK failed to load. Please refresh the page.');
+                return;
+            }
+
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                    console.log('[Timer] Firebase initialized successfully');
+                }
+            } catch (error) {
+                console.error('[Timer] Firebase initialization error:', error);
+                return;
+            }
+
+            const auth = firebase.auth();
+            const db = firebase.firestore();
+            const storage = firebase.storage();
+            const rtdb = firebase.database();
+
+            // ✅ Initialize theme sync
+            window.initializeThemeSync(auth, db);
+
+            let currentUser = null;
+            let timerInterval = null;
+            let seconds = 0;
+            let totalSeconds = 0;
+            let isRunning = false;
+            let timerRef = null;
+            let timerListener = null;
+            let timerSettings = {
+                timerSound: 'default',
+                volume: 0.7,
+                autoSave: true
+            };
+
+            // Profile dropdown
+            const profileTrigger = document.getElementById('profileTrigger');
+            const dropdownMenu = document.getElementById('dropdownMenu');
+            const dropdownOverlay = document.getElementById('dropdownOverlay');
+
+            profileTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggleDropdown();
+            });
+
+            dropdownOverlay.addEventListener('click', closeDropdown);
+
+            function toggleDropdown() {
+                const isActive = dropdownMenu.classList.contains('active');
+                if (isActive) {
+                    closeDropdown();
+                } else {
+                    openDropdown();
+                }
+            }
+
+            function openDropdown() {
+                dropdownMenu.classList.add('active');
+                dropdownOverlay.classList.add('active');
+                profileTrigger.classList.add('active');
+            }
+
+            function closeDropdown() {
+                dropdownMenu.classList.remove('active');
+                dropdownOverlay.classList.remove('active');
+                profileTrigger.classList.remove('active');
+            }
+
+            // Profile Image Upload
+            const profileImageInput = document.getElementById('profileImageInput');
+            const dropdownAvatar = document.getElementById('dropdownAvatar');
+
+            dropdownAvatar.addEventListener('click', function() {
+                profileImageInput.click();
+            });
+
+            profileImageInput.addEventListener('change', async function(e) {
+                const file = e.target.files[0];
+                if (!file || !currentUser) return;
+
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select an image file');
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Image size should be less than 5MB');
+                    return;
+                }
+
+                try {
+                    const storageRef = storage.ref(`profile-images/${currentUser.uid}/${Date.now()}_${file.name}`);
+                    const snapshot = await storageRef.put(file);
+                    const downloadURL = await snapshot.ref.getDownloadURL();
+
+                    await db.collection('users').doc(currentUser.uid).set({
+                        profileImage: downloadURL,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
+
+                    updateProfileImage(downloadURL);
+                    console.log('[Timer] Profile image uploaded');
+                } catch (error) {
+                    console.error('[Timer] Error uploading image:', error);
+                    alert('Failed to upload image. Please try again.');
+                }
+            });
+
+            function updateProfileImage(url) {
+                const avatars = [
+                    document.getElementById('headerAvatar'),
+                    document.getElementById('dropdownAvatar')
+                ];
+                
+                avatars.forEach(avatar => {
+                    avatar.innerHTML = `<img src="${url}" alt="Profile">`;
+                });
+            }
+
+            // ✅ Theme toggle - uses theme.js
+            const themeToggle = document.getElementById('themeToggle');
+
+            themeToggle.addEventListener('click', async function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                await window.toggleTheme();
+            });
+
+            // Load timer settings from Firestore
+            async function loadTimerSettings() {
+                if (!currentUser) return;
+                
+                try {
+                    const doc = await db.collection('users')
+                        .doc(currentUser.uid)
+                        .collection('settings')
+                        .doc('preferences')
+                        .get();
+                    
+                    if (doc.exists) {
+                        const settings = doc.data();
+                        timerSettings = {
+                            timerSound: settings.timerSound || 'default',
+                            volume: settings.volume || 0.7,
+                            autoSave: settings.autoSave !== undefined ? settings.autoSave : true
+                        };
+                        console.log('[Timer] Settings loaded:', timerSettings);
+                    }
+                } catch (error) {
+                    console.error('[Timer] Error loading settings:', error);
+                }
+            }
+
+            // Logout
+            document.getElementById('dropdownLogout').addEventListener('click', logout);
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+
+            async function logout() {
+                try {
+                    await auth.signOut();
+                    window.location.href = '/login.html';
+                } catch (error) {
+                    console.error('[Timer] Logout error:', error);
+                    window.location.href = '/login.html';
+                }
+            }
+
+            // Auth state
+            auth.onAuthStateChanged(async function(user) {
+                if (!user) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                console.log('[Timer] User authenticated:', user.email);
+                currentUser = user;
+
+                // Load settings
+                await loadTimerSettings();
+                
+                // Listen for changes from mobile in Firestore - REAL-TIME SYNC
+                timerListener = db.collection('users')
+                    .doc(user.uid)
+                    .collection('timer')
+                    .doc('current')
+                    .onSnapshot(function(snapshot) {
+                        if (snapshot.exists) {
+                            const data = snapshot.data();
+                            const remoteSeconds = data.seconds || 0;
+                            const remoteMinutes = data.minutes || 0;
+                            const remoteHours = data.hours || 0;
+                            const remoteTargetSeconds = data.targetSeconds || 0;
+                            const remoteTargetMinutes = data.targetMinutes || 0;
+                            const remoteTargetHours = data.targetHours || 0;
+                            const remoteRunning = data.isRunning || false;
+                            
+                            console.log('[Web Timer] Real-time sync: ' + remoteHours + 'h ' + remoteMinutes + 'm ' + remoteSeconds + 's, running=' + remoteRunning);
+                            
+                            // If timer is running on mobile but not here, sync it
+                            if (remoteRunning && !isRunning) {
+                                seconds = remoteHours * 3600 + remoteMinutes * 60 + remoteSeconds;
+                                totalSeconds = remoteTargetHours * 3600 + remoteTargetMinutes * 60 + remoteTargetSeconds;
+                                isRunning = true;
+                                updateDisplay();
+                                updateStatus('synced', 'Timer synced from mobile: ' + remoteTargetMinutes + 'm');
+                                startBtn.style.display = 'none';
+                                pauseBtn.style.display = 'inline-block';
+                                console.log('[Web Timer] Starting synced countdown from mobile');
+                                
+                                // Start counting from synced time
+                                if (timerInterval) clearInterval(timerInterval);
+                                timerInterval = setInterval(function() {
+                                    seconds++;
+                                    updateDisplay();
+                                    // Update every 3 seconds to keep in sync
+                                    if (seconds % 3 === 0) {
+                                        syncTimerToFirestore();
+                                    }
+                                }, 1000);
+                            } else if (!remoteRunning && isRunning) {
+                                // Remote device paused, stop local timer
+                                clearInterval(timerInterval);
+                                timerInterval = null;
+                                isRunning = false;
+                                seconds = remoteHours * 3600 + remoteMinutes * 60 + remoteSeconds;
+                                totalSeconds = remoteTargetHours * 3600 + remoteTargetMinutes * 60 + remoteTargetSeconds;
+                                updateDisplay();
+                                startBtn.style.display = 'inline-block';
+                                pauseBtn.style.display = 'none';
+                                updateStatus('paused', 'Timer paused on mobile');
+                                console.log('[Web Timer] Timer paused by mobile device');
+                            }
+                        }
+                    });
+
+                await loadUserProfile(user);
+                loadSessions();
+                loadTasks();
+                checkAdminStatus(user.uid);
+            });
+
+            async function loadUserProfile(user) {
+                try {
+                    const userDoc = await db.collection('users').doc(user.uid).get();
+                    const userData = userDoc.data();
+
+                    const displayName = userData?.fullName || userData?.displayName || user.displayName || user.email.split('@')[0];
+                    const initial = displayName.charAt(0).toUpperCase();
+                    
+                    document.getElementById('headerName').textContent = displayName;
+                    document.getElementById('dropdownName').textContent = displayName;
+                    document.getElementById('headerEmail').textContent = user.email;
+                    document.getElementById('dropdownEmail').textContent = user.email;
+                    
+                    if (userData?.profileImage) {
+                        updateProfileImage(userData.profileImage);
+                    } else {
+                        document.getElementById('headerAvatar').textContent = initial;
+                        document.getElementById('dropdownAvatar').textContent = initial;
+                    }
+
+                    console.log('[Timer] User profile loaded');
+                } catch (error) {
+                    console.error('[Timer] Error loading user profile:', error);
+                }
+            }
+
+            // Timer controls
+            const startBtn = document.getElementById('startBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const saveBtn = document.getElementById('saveBtn');
+            const timerStatus = document.getElementById('timerStatus');
+
+            startBtn.addEventListener('click', startTimer);
+            pauseBtn.addEventListener('click', pauseTimer);
+            resetBtn.addEventListener('click', resetTimer);
+            saveBtn.addEventListener('click', saveSession);
+
+            function startTimer() {
+                if (timerInterval) return;
+
+                // Get duration from input fields
+                const hours = parseInt(document.getElementById('hours').textContent) || 0;
+                const minutes = parseInt(document.getElementById('minutes').textContent) || 0;
+                const secs = parseInt(document.getElementById('seconds').textContent) || 0;
+                totalSeconds = (hours * 3600) + (minutes * 60) + secs;
+                
+                if (totalSeconds <= 0) {
+                    alert('Please set a timer duration first');
+                    return;
+                }
+
+                isRunning = true;
+                startBtn.style.display = 'none';
+                pauseBtn.style.display = 'inline-block';
+                seconds = 0;
+                
+                updateStatus('running', 'Timer running: ' + Math.floor(totalSeconds / 60) + 'min');
+                console.log('[Web Timer] Starting timer: ' + totalSeconds + ' seconds');
+
+                // Sync to Firestore (connected with mobile app)
+                syncTimerToFirestore();
+
+                timerInterval = setInterval(function() {
+                    seconds++;
+                    updateDisplay();
+                    
+                    // CRITICAL: Sync EVERY SECOND for real-time mobile connection
+                    syncTimerToFirestore();
+                    
+                    // Stop if reached total
+                    if (seconds >= totalSeconds) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        isRunning = false;
+                        syncTimerToFirestore();
+                        updateStatus('complete', 'Timer complete!');
+                        console.log('[Web Timer] Timer completed');
+                        return;
+                    }
+                }, 1000);
+            }
+
+            // Helper function to sync timer to Firestore (real-time with mobile)
+            function syncTimerToFirestore() {
+                if (!currentUser) return;
+                
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+                
+                const targetHours = Math.floor(totalSeconds / 3600);
+                const targetMinutes = Math.floor((totalSeconds % 3600) / 60);
+                const targetSecs = totalSeconds % 60;
+                
+                db.collection('users')
+                    .doc(currentUser.uid)
+                    .collection('timer')
+                    .doc('current')
+                    .set({
+                        seconds: secs,
+                        minutes: minutes,
+                        hours: hours,
+                        targetSeconds: targetSecs,
+                        targetMinutes: targetMinutes,
+                        targetHours: targetHours,
+                        isRunning: isRunning,
+                        lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true }).catch(err => console.error('[Web Timer] Sync error:', err));
+            }
+
+            function pauseTimer() {
+                if (!timerInterval) return;
+
+                isRunning = false;
+                clearInterval(timerInterval);
+                timerInterval = null;
+
+                startBtn.style.display = 'inline-block';
+                pauseBtn.style.display = 'none';
+                
+                updateStatus('paused', 'Timer paused at ' + Math.floor(seconds / 60) + 'm');
+                console.log('[Web Timer] Paused at ' + seconds + 's');
+
+                // Sync to Firestore (connected with mobile app)
+                syncTimerToFirestore();
+            }
+
+            function resetTimer() {
+                isRunning = false;
+                clearInterval(timerInterval);
+                timerInterval = null;
+                seconds = 0;
+                totalSeconds = 0;
+
+                updateDisplay();
+
+                startBtn.style.display = 'inline-block';
+                pauseBtn.style.display = 'none';
+                
+                updateStatus('idle', 'Ready to start');
+                console.log('[Web Timer] Reset to 0');
+
+                // Sync to Firestore (connected with mobile app)
+                syncTimerToFirestore();
+                }
+            }
+
+            function updateDisplay() {
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+
+                document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('seconds').textContent = String(secs).padStart(2, '0');
+            }
+
+            function updateStatus(status, text) {
+                timerStatus.className = 'timer-status status-' + status;
+                timerStatus.querySelector('span:last-child').textContent = text;
+            }
+
+            async function saveSession() {
+                if (seconds === 0) {
+                    alert('Timer is at 0. Start the timer before saving a session.');
+                    return;
+                }
+
+                const title = document.getElementById('timerTitle').value.trim() || 'Untitled Session';
+                const taskId = document.getElementById('timerTask').value;
+
+                try {
+                    await db.collection('timerSessions').add({
+                        userId: currentUser.uid,
+                        title: title,
+                        taskId: taskId || null,
+                        duration: seconds,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+
+                    // Reset timer and sync
+                    resetTimer();
+                    document.getElementById('timerTitle').value = '';
+                    document.getElementById('timerTask').value = '';
+
+                    loadSessions();
+                    alert('Session saved successfully!');
+                } catch (error) {
+                    console.error('[Timer] Error saving session:', error);
+                    alert('Failed to save session. Please try again.');
+                }
+            }
+
+            async function loadSessions() {
+                if (!currentUser) return;
+
+                try {
+                    const sessionsSnapshot = await db.collection('timerSessions')
+                        .where('userId', '==', currentUser.uid)
+                        .get();
+
+                    let sessions = sessionsSnapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+
+                    sessions.sort((a, b) => {
+                        const aTime = a.createdAt ? a.createdAt.toMillis() : 0;
+                        const bTime = b.createdAt ? b.createdAt.toMillis() : 0;
+                        return bTime - aTime;
+                    });
+
+                    sessions = sessions.slice(0, 10);
+
+                    const sessionsList = document.getElementById('sessionsList');
+
+                    if (sessions.length === 0) {
+                        sessionsList.innerHTML = '<p class="empty-state">No sessions yet. Start a timer to create one!</p>';
+                        return;
+                    }
+
+                    sessionsList.innerHTML = sessions.map(function(session) {
+                        const date = session.createdAt ? 
+                            new Date(session.createdAt.toDate()).toLocaleString() : 
+                            'Unknown date';
+                        const duration = formatTime(session.duration || 0);
+
+                        return `
+                            <div class="session-item">
+                                <div class="session-info">
+                                    <div class="session-title">${session.title}</div>
+                                    <div class="session-meta">
+                                        <span class="session-duration">⏱️ ${duration}</span>
+                                        <span>📅 ${date}</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-danger" onclick="deleteSession('${session.id}')">Delete</button>
+                            </div>
+                        `;
+                    }).join('');
+                } catch (error) {
+                    console.error('[Timer] Error loading sessions:', error);
+                    document.getElementById('sessionsList').innerHTML = 
+                        '<p class="empty-state">Error loading sessions. Please refresh the page.</p>';
+                }
+            }
+
+            window.deleteSession = async function(sessionId) {
+                if (!confirm('Are you sure you want to delete this session?')) return;
+
+                try {
+                    await db.collection('timerSessions').doc(sessionId).delete();
+                    loadSessions();
+                } catch (error) {
+                    console.error('[Timer] Error deleting session:', error);
+                    alert('Failed to delete session. Please try again.');
+                }
+            };
+
+            async function loadTasks() {
+                if (!currentUser) return;
+
+                try {
+                    const tasksSnapshot = await db.collection('tasks')
+                        .where('userId', '==', currentUser.uid)
+                        .where('status', '==', 'pending')
+                        .get();
+
+                    let tasks = tasksSnapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+
+                    tasks.sort((a, b) => {
+                        const aTime = a.createdAt ? a.createdAt.toMillis() : 0;
+                        const bTime = b.createdAt ? b.createdAt.toMillis() : 0;
+                        return bTime - aTime;
+                    });
+
+                    const select = document.getElementById('timerTask');
+                    select.innerHTML = '<option value="">Select a task...</option>';
+
+                    tasks.forEach(function(task) {
+                        const option = document.createElement('option');
+                        option.value = task.id;
+                        option.textContent = task.title;
+                        select.appendChild(option);
+                    });
+
+                } catch (error) {
+                    console.error('[Timer] Error loading tasks:', error);
+                }
+            }
+
+            function formatTime(seconds) {
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+                return String(hours).padStart(2, '0') + ':' + 
+                       String(minutes).padStart(2, '0') + ':' + 
+                       String(secs).padStart(2, '0');
+            }
+
+            async function checkAdminStatus(uid) {
+                try {
+                    const userDoc = await db.collection('users').doc(uid).get();
+                    const userData = userDoc.data();
+
+                    if (userData?.role === 'admin') {
+                        document.querySelectorAll('.admin-only').forEach(function(el) {
+                            el.style.display = 'flex';
+                        });
+                    }
+                } catch (error) {
+                    console.error('[Timer] Error checking admin status:', error);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
